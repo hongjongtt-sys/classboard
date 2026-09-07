@@ -1631,12 +1631,12 @@ function printMeritAll(fitOnePage){
   if(!allMerit.length) return toast('인쇄할 내역이 없어요');
   const rows = sortedMerit().map(m=>{
     const total=meritTotal(m);
-    return `<tr><td>${esc(m.studentNo)}</td><td>${esc(m.name||'')}</td><td>${Number(m.demerit)||0}</td><td>${Number(m.merit)||0}</td><td>${total}</td></tr>`;
+    return `<tr><td style="text-align:center">${esc(m.studentNo)}</td><td style="text-align:center">${esc(m.name||'')}</td><td style="text-align:center">${Number(m.demerit)||0}</td><td style="text-align:center">${Number(m.merit)||0}</td><td style="text-align:center">${total}</td></tr>`;
   }).join('');
   const head = `${esc(classId?classId+'반 ':'')}상벌점 현황${meritLastUpdated?' · 최종 수정일 '+esc(meritLastUpdated):''}`;
   const inner = `<div id="printFit" class="page">
     <div class="phead">${head}</div>
-    <table><thead><tr><th>학번</th><th>이름</th><th>벌점</th><th>상점</th><th>누계</th></tr></thead>
+    <table><thead><tr><th style="text-align:center">학번</th><th style="text-align:center">이름</th><th style="text-align:center">벌점</th><th style="text-align:center">상점</th><th style="text-align:center">누계</th></tr></thead>
     <tbody>${rows}</tbody></table>
   </div>`;
   printHtml(`상벌점_${classId||''}`, inner, !!fitOnePage);

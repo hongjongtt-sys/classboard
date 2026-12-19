@@ -311,6 +311,18 @@
     </div>
 
    </div>
+
+    <div class="card teacher-only" id="backupCard">
+      <h2>학급 백업</h2>
+      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬·보고서·상벌점 명단과 점수)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
+      <div class="row">
+        <button class="btn small" id="bkExport" style="background:var(--c-board)">JSON으로 저장</button>
+        <button class="btn small ghost" id="bkOpenBtn">백업 파일 열어 보기</button>
+        <input type="file" id="bkFile" accept=".json,application/json" style="display:none" />
+      </div>
+      <p class="hint">파일에는 학생 이름과 건의 내용이 들어 있어요. 선생님 컴퓨터에만 보관하세요.</p>
+      <div id="bkView"></div>
+    </div>
   </section>
 
   <!-- ===================== 건의·상담 ===================== -->
@@ -446,7 +458,7 @@
 
 <script type="module">
 let initializeApp, getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
-    doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment;
+    doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp;
 let getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged;
 
 const firebaseConfig = {
@@ -1850,6 +1862,120 @@ function bindMeritEvents(){
 }
 
 /* ===== Firebase 동적 로딩 ===== */
+
+/* =========================================================
+   학급 백업 (JSON 저장 · 열어 보기 · 빈 학급에 되살리기)
+   ========================================================= */
+const BACKUP_COLS = [
+  ['notices','공지'],['events','D-day'],['account','학급비 계좌'],['links','성적 링크'],
+  ['suggestions','건의·상담'],['duties','1인1역'],['praises','칭찬 벽'],
+  ['meritPoints','상벌점 명단·점수'],['meritMeta','상벌점 정보'],
+  ['reportActivities','보고서 활동·차시'],['reportSubmissions','보고서 제출물'],
+  ['reportRecords','생기부 기록'],['reportStudents','학생 가입 정보']
+];
+function bkEncode(v){
+  if(v===null||v===undefined) return v;
+  if(typeof v.toDate==='function' && typeof v.seconds==='number') return {__ts:v.toDate().toISOString()};
+  if(Array.isArray(v)) return v.map(bkEncode);
+  if(typeof v==='object'){ const o={}; for(const k in v) o[k]=bkEncode(v[k]); return o; }
+  return v;
+}
+function bkDecode(v){
+  if(v===null||v===undefined) return v;
+  if(Array.isArray(v)) return v.map(bkDecode);
+  if(typeof v==='object'){
+    if(Object.keys(v).length===1 && typeof v.__ts==='string') return Timestamp.fromDate(new Date(v.__ts));
+    const o={}; for(const k in v) o[k]=bkDecode(v[k]); return o;
+  }
+  return v;
+}
+let bkLoaded=null;
+document.getElementById('bkExport').onclick=async()=>{
+  if(!db||!classId) return toast('학급 먼저 설정하세요');
+  if(!isTeacher) return toast('교사 로그인이 필요해요');
+  const btn=document.getElementById('bkExport'); btn.disabled=true; btn.textContent='모으는 중…';
+  const out={app:'classboard',version:1,classId,exportedAt:new Date().toISOString(),collections:{}};
+  const failed=[]; let total=0;
+  for(const [name,label] of BACKUP_COLS){
+    try{
+      const snap=await getDocs(col(name));
+      const docs={}; snap.forEach(d=>{ docs[d.id]=bkEncode(d.data()); total++; });
+      out.collections[name]=docs;
+    }catch(e){ failed.push(label); }
+  }
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const nd=new Date(), ymd=`${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}-${String(nd.getDate()).padStart(2,'0')}`;
+  a.download=`classboard_backup_${classId}_${ymd}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  btn.disabled=false; btn.textContent='JSON으로 저장';
+  toast(failed.length?`${total}건 저장 (못 읽은 칸: ${failed.join(', ')})`:`${total}건을 저장했어요`);
+};
+document.getElementById('bkOpenBtn').onclick=()=>document.getElementById('bkFile').click();
+document.getElementById('bkFile').onchange=async(e)=>{
+  const f=e.target.files[0]; e.target.value='';
+  if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='classboard'||!data.collections) throw 0;
+    bkLoaded=data; renderBackupView();
+  }catch(err){ toast('게시판 백업 파일이 아니에요'); }
+};
+function bkText(name,d){
+  const s=(x)=>esc(String(x??''));
+  if(name==='notices') return s(d.text);
+  if(name==='events') return `${s(d.label||d.name)} · ${s(d.date)}${d.end?' ~ '+s(d.end):''}`;
+  if(name==='praises') return `→ ${s(d.to)} : ${s(d.text)} <span class="hint">— ${s(d.from)}</span>`;
+  if(name==='suggestions') return `[${s(d.category)}] ${s(d.name)} : ${s(d.text)}`;
+  if(name==='meritPoints') return `${s(d.studentNo)} ${s(d.name)} · 상점 ${s(d.merit)} · 벌점 ${s(d.demerit)}`;
+  if(name==='reportStudents') return `${s(d.studentNo)} ${s(d.name)}`;
+  if(name==='reportActivities') return `${s(d.area)} · ${s(d.title||d.name)}`;
+  if(name==='duties') return Object.entries(d).filter(([k,x])=>typeof x==='string'&&x.trim()).map(([k,x])=>`<div style="white-space:pre-wrap">${s(x)}</div>`).join('');
+  if(name==='links') return `${s(d.label)} · ${s(d.url)}`;
+  if(name==='account') return `${s(d.bank)} ${s(d.number)} ${s(d.holder)} ${s(d.memo)}`;
+  const j=JSON.stringify(d); return `<span style="font-size:12px;color:var(--ink-soft)">${esc(j.length>220?j.slice(0,220)+'…':j)}</span>`;
+}
+function renderBackupView(){
+  const v=document.getElementById('bkView'); const d=bkLoaded;
+  if(!d){ v.innerHTML=''; return; }
+  const rows=BACKUP_COLS.map(([n,l])=>{
+    const docs=d.collections[n]||{}; const ids=Object.keys(docs);
+    if(!ids.length) return '';
+    return `<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">${l} <span class="badge cat">${ids.length}</span></summary>
+      <div style="max-height:260px;overflow:auto;padding:4px 0 4px 14px;font-size:13.5px">${ids.map(id=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);word-break:break-all">${bkText(n,docs[id])}</div>`).join('')}</div></details>`;
+  }).join('');
+  v.innerHTML=`<hr class="soft"/><div style="font-weight:800">${esc(d.classId)}반 백업 <span class="hint">· ${esc((d.exportedAt||'').slice(0,10))} 저장</span></div>
+    ${rows||'<div class="empty">비어 있는 백업이에요.</div>'}
+    <hr class="soft"/>
+    <p class="hint">새 학급 코드(아무것도 없는 학급)로 들어간 뒤 아래 버튼을 누르면 이 백업 내용을 그 학급에 그대로 넣어요. 내용이 있는 학급에는 넣지 않아요.</p>
+    <div class="row"><button class="btn small ghost" id="bkRestore">지금 학급(${esc(classId||'-')})에 되살리기</button><button class="btn small ghost" id="bkClose">닫기</button></div>`;
+  document.getElementById('bkClose').onclick=()=>{ bkLoaded=null; renderBackupView(); };
+  document.getElementById('bkRestore').onclick=restoreBackup;
+}
+async function restoreBackup(){
+  if(!db||!classId||!bkLoaded) return;
+  if(!isTeacher) return toast('교사 로그인이 필요해요');
+  for(const [name] of BACKUP_COLS){
+    try{ const s=await getDocs(col(name)); if(!s.empty) return toast('이 학급에는 이미 내용이 있어서 넣지 않았어요. 빈 학급 코드로 바꿔 주세요'); }
+    catch(e){}
+  }
+  if(!confirm(`${bkLoaded.classId}반 백업을 지금 학급(${classId})에 넣을까요?`)) return;
+  let n=0, batch=writeBatch(db), inBatch=0;
+  try{
+    for(const [name] of BACKUP_COLS){
+      const docs=bkLoaded.collections[name]||{};
+      for(const id of Object.keys(docs)){
+        batch.set(docRef(name,id), bkDecode(docs[id])); inBatch++; n++;
+        if(inBatch>=400){ await batch.commit(); batch=writeBatch(db); inBatch=0; }
+      }
+    }
+    if(inBatch) await batch.commit();
+    toast(`${n}건을 되살렸어요`);
+  }catch(e){ toast(`${n}건까지 넣다가 멈췄어요 (권한 확인 필요)`); }
+}
+
 async function loadFirebase(){
   const banner=document.getElementById('cfgBanner');
   if(!firebaseConfig.projectId){
@@ -1863,7 +1989,7 @@ async function loadFirebase(){
     const au     = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
     ({ initializeApp } = appMod);
     ({ getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
-       doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment } = fs);
+       doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp } = fs);
     ({ getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = au);
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);

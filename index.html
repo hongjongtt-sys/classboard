@@ -211,6 +211,39 @@
   .meritInput:focus{outline:none;border-color:var(--c-merit);box-shadow:0 0 0 3.5px color-mix(in srgb,var(--c-merit) 15%,transparent)}
   table.dtable tr.merit-yellow td{background:#fff3b0 !important}
   table.dtable tr.merit-pink td{background:#ffd0e6 !important}
+  #praiseSeg button.on{background:var(--c-praise)}
+  .sh-list{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px}
+  .sh-pill{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer}
+  .sh-pill.on{background:#fff4e3;border-color:#f3c98d;color:#8a5414}
+  .sh-pill .st{font-size:11px;font-weight:800;margin-left:5px;color:var(--muted)}
+  .sh-pill .st.open{color:#2f9e5a}
+  .friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+  .fr{border:1px solid var(--line-strong);border-radius:12px;padding:10px 6px;text-align:center;font-weight:700;font-size:14px;background:#fff;position:relative;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .fr small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .fr.done{background:#fff4e3;border-color:#f3c98d;color:#8a5414}
+  .fr.done:after{content:'✓';position:absolute;top:4px;right:8px;font-size:12px;color:var(--c-praise)}
+  .sh-prog{height:10px;background:#f3ebe0;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .sh-prog b{display:block;height:100%;background:var(--c-praise);border-radius:99px;transition:width .3s var(--ease)}
+  .sh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .sh-chip{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line-strong);border-radius:99px;padding:6px 10px;background:#fff;color:var(--ink-soft);cursor:pointer}
+  .sh-chip:hover{background:#fff4e3;border-color:#f3c98d;color:#8a5414}
+  .sh-cols{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px}
+  @media(max-width:720px){ .sh-cols{grid-template-columns:1fr} }
+  table.sh-t{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.sh-t th,table.sh-t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+  table.sh-t th{font-size:12px;color:var(--muted);font-weight:700}
+  table.sh-t tr{cursor:pointer}
+  table.sh-t tr.sel td{background:#fff4e3}
+  .sh-bar{display:inline-block;height:8px;border-radius:9px;background:var(--c-praise);vertical-align:middle;margin-right:5px}
+  .sh-flag{background:#fde8e6;color:#b4382c;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:4px}
+  .sh-note{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:7px 0;background:#fff;font-size:14px}
+  .sh-note .tx{flex:1;white-space:pre-wrap;word-break:break-word}
+  .sh-note .who{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .sh-note.hid .tx{opacity:.45;text-decoration:line-through}
+  .sh-mini{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:4px 9px;color:var(--ink-soft);white-space:nowrap;cursor:pointer}
+  .sh-pick{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow:auto;padding:2px}
+  .sh-pick label{font-size:13px;font-weight:600;border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;display:flex;gap:5px;align-items:center;cursor:pointer;background:#fff}
+  .sh-pick input{accent-color:var(--c-praise)}
 </style>
 </head>
 <body>
@@ -314,7 +347,7 @@
 
     <div class="card teacher-only" id="backupCard">
       <h2>학급 백업</h2>
-      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬·보고서·상벌점 명단과 점수)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
+      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬 벽·칭찬샤워·보고서·상벌점 명단과 점수)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
       <div class="row">
         <button class="btn small" id="bkExport" style="background:var(--c-board)">JSON으로 저장</button>
         <button class="btn small ghost" id="bkOpenBtn">백업 파일 열어 보기</button>
@@ -394,6 +427,12 @@
 
   <!-- ===================== 칭찬 ===================== -->
   <section class="panel" data-panel="praise">
+    <div class="seg" id="praiseSeg" style="margin-top:14px">
+      <button data-pv="wall" class="on">칭찬 벽</button>
+      <button data-pv="shower">칭찬샤워 🚿</button>
+    </div>
+    <div id="showerRoot" style="display:none"></div>
+    <div id="praiseWallPane">
     <div class="card">
       <h2>칭찬 한마디</h2>
       <p class="sub">친구의 고마운 점, 멋진 점을 남겨보세요.</p>
@@ -409,6 +448,7 @@
     <div class="card">
       <h2>칭찬 벽</h2>
       <div id="praiseWall"><div class="empty"><span class="big">🧡</span>첫 칭찬을 남겨보세요.</div></div>
+    </div>
     </div>
   </section>
 
@@ -451,6 +491,13 @@
   <div class="modal wide">
     <button class="modal-x" id="stuDetailClose" aria-label="닫기">×</button>
     <div id="stuDetailBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shWriteModal">
+  <div class="modal">
+    <button class="modal-x" data-close aria-label="닫기">×</button>
+    <div id="shWriteBody"></div>
   </div>
 </div>
 
@@ -527,6 +574,7 @@ function applyMode(){
   b.textContent = isTeacher ? '교사 ✓ (로그아웃)' : '교사 로그인';
   b.classList.toggle('teacher',isTeacher);
   if(document.getElementById('reportRoot')) renderReportPanel();
+  if(shReady){ shNotesFor=null; renderShower(true); }
 }
 document.getElementById('modeBtn').onclick=()=>{
   if(isTeacher){ if(auth) signOut(auth); }
@@ -838,6 +886,361 @@ function renderPraise(items){
   if(isTeacher) wall.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{ if(confirm('삭제할까요?')) await deleteDoc(docRef('praises',b.dataset.id)); });
 }
 
+/* =========================================================
+   칭찬샤워 (반 전체 서로서로 · 오늘의 주인공 · 생일)
+   - 학생 화면에는 받은 글 수가 나오지 않음(선생님 화면에만)
+   ========================================================= */
+var shReady=false;
+var praiseView='wall';
+var allShowers=[];
+var shSel=null;
+var shNotes=[], shNotesUnsub=null, shNotesFor=null;
+var shTeacherNotes={}, shTNUnsub=null;
+var shFocusNo=null, shShowMissing=false;
+var shForm={mode:'all', targets:[]};
+var shWriteTo=null;
+const SH_MODES={all:'반 전체 서로서로',star:'오늘의 주인공',birthday:'생일'};
+const SH_CENTER={all:'',star:'고마워, 응원해!',birthday:'생일 축하해!'};
+const SH_CHIPS=['늘 웃어 줘서 고마워','잘 도와줘서 고마워','발표할 때 멋있어','성실한 모습이 멋져','같이 있으면 즐거워','배려심이 깊어','생일 축하해!'];
+
+document.querySelectorAll('#praiseSeg button').forEach(b=>b.onclick=()=>{
+  praiseView=b.dataset.pv;
+  document.querySelectorAll('#praiseSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('praiseWallPane').style.display = praiseView==='wall'?'':'none';
+  document.getElementById('showerRoot').style.display = praiseView==='shower'?'':'none';
+  renderShower(true);
+});
+
+function shTargets(s){ const r=(s&&s.roster)||[]; return s.mode==='all' ? r : r.filter(x=>(s.targets||[]).includes(x.no)); }
+function shVisible(){ return allShowers.filter(s=>!s.archived && (isTeacher || s.open)); }
+function shCurrent(){ const l=shVisible(); return l.find(s=>s.id===shSel) || l[0] || null; }
+function shNoteId(sid,to,from){ return `${sid}__${to}__${from}`; }
+function shToday(){ const d=new Date(); return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`; }
+
+function subscribeShowerNotes(){
+  const s=shCurrent();
+  const me = isTeacher ? 'T' : (studentUser()&&studentNo ? 'S'+studentNo : '');
+  const key = (s && me) ? me+'|'+s.id : null;
+  if(key===shNotesFor) return;
+  if(shNotesUnsub){ shNotesUnsub(); shNotesUnsub=null; }
+  if(shTNUnsub){ shTNUnsub(); shTNUnsub=null; }
+  shNotes=[]; shTeacherNotes={}; shNotesFor=key;
+  if(!key||!db) return;
+  const q = isTeacher
+    ? query(col('showerNotes'), where('showerId','==',s.id))
+    : query(col('showerNotes'), where('showerId','==',s.id), where('fromNo','==',studentNo));
+  shNotesUnsub=onSnapshot(q, snap=>{ shNotes=snap.docs.map(d=>({id:d.id,...d.data()})); renderShower(); }, err=>{});
+  if(isTeacher){
+    shTNUnsub=onSnapshot(query(col('showerTeacher'), where('showerId','==',s.id)), snap=>{
+      shTeacherNotes={}; snap.docs.forEach(d=>{ const x=d.data(); shTeacherNotes[x.to]=x.text||''; }); renderShower();
+    }, err=>{});
+  }
+}
+
+function renderShower(formToo){
+  if(!shReady || praiseView!=='shower') return;
+  const root=document.getElementById('showerRoot');
+  subscribeShowerNotes();
+  if(isTeacher){
+    if(formToo || !document.getElementById('shFormBox')){
+      root.innerHTML='<div id="shFormBox"></div><div id="shMain"></div>';
+      renderShowerForm();
+    }
+    const main=document.getElementById('shMain');
+    const a=document.activeElement, keep=(a&&main.contains(a)&&a.id)?{id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
+    main.innerHTML=teacherShowerHTML();
+    bindTeacherShower();
+    if(keep){ const el=document.getElementById(keep.id); if(el){ el.value=keep.v; el.focus(); try{el.setSelectionRange(keep.s,keep.e);}catch(e){} } }
+  }else{
+    root.innerHTML=studentShowerHTML();
+    bindStudentShower();
+  }
+}
+
+/* ---------- 선생님: 열기 ---------- */
+function renderShowerForm(){
+  const box=document.getElementById('shFormBox'); if(!box) return;
+  const roster=sortedMerit();
+  const pick = shForm.mode==='all' ? '' : `
+    <label class="fld">받는 학생 (여러 명 골라도 돼요)</label>
+    <div class="sh-pick">${roster.map(m=>`<label><input type="checkbox" class="shPick" value="${esc(String(m.studentNo))}" ${shForm.targets.includes(String(m.studentNo))?'checked':''}/>${esc(String(m.studentNo))} ${esc(m.name||'')}</label>`).join('')||'<span class="hint">명단이 없어요.</span>'}</div>
+    <label class="fld">가운데 문구</label>
+    <input type="text" id="shCenter" maxlength="20" value="${esc(shForm.center ?? SH_CENTER[shForm.mode])}" />`;
+  box.innerHTML=`<div class="card">
+    <h2>칭찬샤워 열기</h2>
+    <p class="sub">${roster.length?`명단은 상벌점 탭 명단(${roster.length}명)을 그대로 써요.`:'상벌점 탭에서 학생 명단을 먼저 넣어 주세요.'}</p>
+    <label class="fld" style="margin-top:0">제목</label>
+    <input type="text" id="shTitle" maxlength="40" placeholder="예: 1학기 마무리 칭찬샤워" value="${esc(shForm.title||'')}" />
+    <label class="fld">방식</label>
+    <div class="seg">${Object.entries(SH_MODES).map(([k,l])=>`<button class="shMode ${shForm.mode===k?'on':''}" data-mode="${k}" style="${shForm.mode===k?'background:var(--c-praise)':''}">${l}</button>`).join('')}</div>
+    <p class="hint">${shForm.mode==='all'?'모두가 모두에게 한 줄씩 써요. 한 사람당 A4 한 장(포스트잇 모양)으로 인쇄돼요.':shForm.mode==='birthday'?'생일인 친구에게 반 전체가 써요. 풍선과 HAPPY BIRTHDAY가 들어간 롤링페이퍼로 인쇄돼요.':'한 친구에게 반 전체가 써요(전학 가는 날, 상 받은 날 등). 롤링페이퍼로 인쇄돼요.'}</p>
+    ${pick}
+    <label class="fld">마감 (선택)</label>
+    <input type="date" id="shDue" value="${esc(shForm.due||'')}" />
+    <div style="height:12px"></div>
+    <button class="btn small" id="shCreate" style="background:var(--c-praise)">칭찬샤워 열기</button>
+  </div>`;
+  const keepForm=()=>{
+    shForm.title=document.getElementById('shTitle').value;
+    shForm.due=document.getElementById('shDue').value;
+    const c=document.getElementById('shCenter'); if(c) shForm.center=c.value;
+    shForm.targets=[...box.querySelectorAll('.shPick:checked')].map(x=>x.value);
+  };
+  box.querySelectorAll('.shMode').forEach(b=>b.onclick=()=>{ keepForm(); shForm.mode=b.dataset.mode; shForm.center=undefined; renderShowerForm(); });
+  document.getElementById('shCreate').onclick=async()=>{
+    keepForm();
+    if(!db||!classId) return toast('학급 먼저 설정하세요');
+    const roster=sortedMerit().map(m=>({no:String(m.studentNo),name:m.name||''}));
+    if(!roster.length) return toast('상벌점 탭에서 명단을 먼저 넣어 주세요');
+    if(shForm.mode!=='all' && !shForm.targets.length) return toast('받는 학생을 골라 주세요');
+    const title=(shForm.title||'').trim() || (shForm.mode==='birthday'
+      ? roster.filter(r=>shForm.targets.includes(r.no)).map(r=>r.name).join('·')+' 생일 축하'
+      : shForm.mode==='star' ? roster.filter(r=>shForm.targets.includes(r.no)).map(r=>r.name).join('·')+'에게' : '칭찬샤워');
+    const ref=await addDoc(col('showers'),{
+      title, mode:shForm.mode, targets:shForm.mode==='all'?[]:shForm.targets,
+      centerText:shForm.mode==='all'?'':((shForm.center ?? SH_CENTER[shForm.mode]).trim()||SH_CENTER[shForm.mode]),
+      due:shForm.due||'', open:true, archived:false, roster, counts:{}, createdAt:serverTimestamp()
+    });
+    shSel=ref.id; shFocusNo=null; shForm={mode:shForm.mode,targets:[]};
+    renderShowerForm(); renderShower();
+    toast('칭찬샤워를 열었어요 🚿');
+  };
+}
+
+/* ---------- 선생님: 현황·확인·인쇄 ---------- */
+function teacherShowerHTML(){
+  const list=shVisible();
+  if(!list.length) return `<div class="card"><div class="empty"><span class="big">🚿</span>아직 연 칭찬샤워가 없어요.</div></div>`;
+  const s=shCurrent();
+  const pills=`<div class="sh-list">${list.map(x=>`<button class="sh-pill ${x.id===s.id?'on':''}" data-sid="${x.id}">${esc(x.title)}<span class="st ${x.open?'open':''}">${x.open?'열림':'닫힘'}</span></button>`).join('')}</div>`;
+  const roster=s.roster||[], targets=shTargets(s);
+  const vis=shNotes.filter(n=>!n.hidden);
+  const cnt={}; vis.forEach(n=>{ cnt[n.to]=(cnt[n.to]||0)+1; });
+  const writers=new Set(shNotes.map(n=>n.fromNo));
+  const expected = targets.reduce((a,t)=>a+roster.filter(r=>r.no!==t.no).length,0);
+  const missing=roster.filter(r=>!writers.has(r.no) && !(s.mode!=='all' && (s.targets||[]).includes(r.no)));
+  const avg = targets.length ? targets.reduce((a,t)=>a+(cnt[t.no]||0),0)/targets.length : 0;
+  const maxC=Math.max(1,...targets.map(t=>cnt[t.no]||0));
+  if(!shFocusNo || !targets.some(t=>t.no===shFocusNo)) shFocusNo = targets[0] ? targets[0].no : null;
+  const focus=targets.find(t=>t.no===shFocusNo);
+  const fNotes=shNotes.filter(n=>n.to===shFocusNo).sort((a,b)=>String(a.fromNo).localeCompare(String(b.fromNo),'ko',{numeric:true}));
+  return `${pills}
+  <div class="card" style="border-top:4px solid var(--c-praise)">
+    <h2>${esc(s.title)} <span class="badge cat">${SH_MODES[s.mode]||''}</span></h2>
+    <p class="sub">${s.due?'마감 '+esc(s.due)+' · ':''}${s.open?'학생들이 지금 쓸 수 있어요.':'닫혀 있어서 학생 화면에 안 보여요.'}</p>
+    <div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap">
+      <div><div style="font-size:28px;font-weight:800;color:var(--c-praise);line-height:1.1">${vis.length}<span style="font-size:14px;color:var(--muted)"> / ${expected}줄</span></div>
+      <div class="hint" style="margin-top:2px">${roster.length}명 중 ${writers.size}명 참여 · 아직 안 쓴 학생 ${missing.length}명</div></div>
+      <span style="flex:1"></span>
+      <button class="btn small ghost" id="shToggleOpen" style="--accent:var(--c-praise)">${s.open?'닫기':'다시 열기'}</button>
+      <button class="btn small ghost" id="shMissingBtn" style="--accent:var(--c-praise)">${shShowMissing?'안 쓴 학생 숨기기':'안 쓴 학생 보기'}</button>
+      <button class="btn small ghost" id="shArchive" style="--accent:var(--danger)">목록에서 치우기</button>
+      <button class="btn small" id="shPrintAll" style="background:var(--c-praise)">🖨 ${s.mode==='all'?'전원':'롤링페이퍼'} A4 인쇄 / PDF</button>
+    </div>
+    ${shShowMissing?`<div class="banner" style="margin-bottom:0">${missing.length?missing.map(r=>esc(r.no+' '+r.name)).join(', '):'모두 참여했어요 🎉'}</div>`:''}
+  </div>
+  <div class="card">
+    <h2>받은 칭찬 확인</h2>
+    <p class="sub">학생을 누르면 받은 글이 보여요. 부적절한 글은 숨기면 인쇄에서 빠져요(지우지 않아요). 받은 글 수는 선생님 화면에만 보여요.</p>
+    <div class="sh-cols">
+      <div style="max-height:520px;overflow:auto"><table class="sh-t"><tr><th>학번</th><th>이름</th><th>받은 글</th></tr>
+      ${targets.map(t=>{ const c=cnt[t.no]||0; const low = targets.length>2 && c < Math.max(1,avg*0.5);
+        return `<tr data-no="${esc(t.no)}" class="${t.no===shFocusNo?'sel':''}"><td>${esc(t.no)}</td><td><b>${esc(t.name)}</b></td><td style="white-space:nowrap"><span class="sh-bar" style="width:${Math.round(60*c/maxC)}px"></span>${c}${low?'<span class="sh-flag">적음</span>':''}</td></tr>`; }).join('')}
+      </table></div>
+      <div>${focus?`
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:15px">${esc(focus.name)}이(가) 받은 글 ${cnt[focus.no]||0}개</b>${fNotes.some(n=>n.hidden)?`<span class="badge anon">숨김 ${fNotes.filter(n=>n.hidden).length}</span>`:''}<span style="flex:1"></span><button class="sh-mini" id="shPrintOne">이 학생만 인쇄</button></div>
+        ${fNotes.length?fNotes.map(n=>`<div class="sh-note ${n.hidden?'hid':''}"><div class="tx">${esc(n.text)}</div><span class="who">${esc(n.fromName||n.fromNo)}${n.anon?' · 익명':''}</span><button class="sh-mini" data-hide="${esc(n.id)}" data-h="${n.hidden?1:0}">${n.hidden?'보이기':'숨기기'}</button></div>`).join(''):'<div class="empty">아직 받은 글이 없어요.</div>'}
+        <label class="fld">선생님 한마디 (인쇄물 맨 아래)</label>
+        <textarea id="shTN" maxlength="200" placeholder="예: 늘 밝게 인사해 줘서 고마워!" style="min-height:64px">${esc(shTeacherNotes[focus.no]||'')}</textarea>
+        <div style="height:8px"></div><button class="btn small" id="shTNSave" style="background:var(--c-praise)">한마디 저장</button>
+      `:'<div class="empty">받는 학생이 없어요.</div>'}</div>
+    </div>
+  </div>`;
+}
+function bindTeacherShower(){
+  const main=document.getElementById('shMain'); const s=shCurrent(); if(!s) return;
+  main.querySelectorAll('.sh-pill').forEach(b=>b.onclick=()=>{ shSel=b.dataset.sid; shFocusNo=null; renderShower(); });
+  main.querySelectorAll('tr[data-no]').forEach(r=>r.onclick=()=>{ shFocusNo=r.dataset.no; renderShower(); });
+  main.querySelectorAll('[data-hide]').forEach(b=>b.onclick=async()=>{ await updateDoc(docRef('showerNotes',b.dataset.hide),{hidden:b.dataset.h!=='1'}); });
+  document.getElementById('shToggleOpen').onclick=async()=>{ await updateDoc(docRef('showers',s.id),{open:!s.open}); toast(s.open?'닫았어요':'다시 열었어요'); };
+  document.getElementById('shMissingBtn').onclick=()=>{ shShowMissing=!shShowMissing; renderShower(); };
+  document.getElementById('shArchive').onclick=async()=>{ if(!confirm('목록에서 치울까요? 쓴 글은 지워지지 않고 백업에도 남아요.')) return; await updateDoc(docRef('showers',s.id),{archived:true,open:false}); shSel=null; };
+  document.getElementById('shPrintAll').onclick=()=> printShower(s, shTargets(s).map(t=>t.no));
+  const one=document.getElementById('shPrintOne'); if(one) one.onclick=()=> printShower(s,[shFocusNo]);
+  const sv=document.getElementById('shTNSave');
+  if(sv) sv.onclick=async()=>{
+    await setDoc(docRef('showerTeacher', `${s.id}__${shFocusNo}`),{showerId:s.id,to:shFocusNo,text:document.getElementById('shTN').value.trim(),updatedAt:serverTimestamp()});
+    toast('저장했어요');
+  };
+}
+
+/* ---------- 학생 ---------- */
+function studentShowerHTML(){
+  if(!studentUser()) return `<div class="card"><h2>칭찬샤워 🚿</h2><p class="sub">학번으로 로그인해야 쓸 수 있어요. 보고서 탭에서 쓰는 학번·비밀번호와 같아요.</p><button class="btn" id="shGoLogin" style="background:var(--c-praise)">로그인하러 가기</button></div>`;
+  const list=shVisible();
+  if(!list.length) return `<div class="card"><div class="empty"><span class="big">🚿</span>지금 열린 칭찬샤워가 없어요.</div></div>`;
+  const s=shCurrent();
+  const counts=s.counts||{};
+  const mine=new Set(shNotes.map(n=>n.to));
+  const friends=shTargets(s).filter(t=>t.no!==studentNo);
+  const todo=friends.filter(f=>!mine.has(f.no)).sort((a,b)=>(counts[a.no]||0)-(counts[b.no]||0));
+  const done=friends.filter(f=>mine.has(f.no));
+  const n=friends.length, k=done.length, pct=n?Math.round(100*k/n):0;
+  const pills=list.length>1?`<div class="sh-list">${list.map(x=>`<button class="sh-pill ${x.id===s.id?'on':''}" data-sid="${x.id}">${esc(x.title)}</button>`).join('')}</div>`:'';
+  const sub = s.mode==='all' ? '반 친구 모두에게 한 줄씩 남겨요.' : `${friends.map(f=>esc(f.name)).join(', ')}에게 마음을 전해요.`;
+  return `${pills}<div class="card" style="border-top:4px solid var(--c-praise)">
+    <h2>${esc(s.title)}</h2>
+    <p class="sub">${sub}${s.due?' 마감 '+esc(s.due):''}<br>${esc(studentName||studentNo)} (${esc(studentNo)})</p>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>${k} / ${n}명에게 썼어요</span><span style="color:var(--c-praise)">${pct}%</span></div>
+    <div class="sh-prog"><b style="width:${pct}%"></b></div>
+    <div class="friends">
+      ${todo.map(f=>`<button class="fr" data-to="${esc(f.no)}">${esc(f.name)}<small>아직</small></button>`).join('')}
+      ${done.map(f=>`<button class="fr done" data-to="${esc(f.no)}">${esc(f.name)}<small>썼어요</small></button>`).join('')}
+    </div>
+    ${n&&k===n?'<p class="hint" style="text-align:center;margin-top:12px">모두에게 썼어요! 고마워요 🧡 이름을 누르면 고칠 수 있어요.</p>':''}
+  </div>`;
+}
+function bindStudentShower(){
+  const root=document.getElementById('showerRoot');
+  const g=document.getElementById('shGoLogin');
+  if(g) g.onclick=()=>{ const t=document.querySelector('.tab[data-k="report"]'); if(t) t.click(); };
+  root.querySelectorAll('.sh-pill').forEach(b=>b.onclick=()=>{ shSel=b.dataset.sid; renderShower(); });
+  root.querySelectorAll('.fr[data-to]').forEach(b=>b.onclick=()=> openShowerWrite(b.dataset.to));
+}
+function openShowerWrite(to){
+  const s=shCurrent(); if(!s) return;
+  const f=shTargets(s).find(t=>t.no===to); if(!f) return;
+  shWriteTo=to;
+  const prev=shNotes.find(n=>n.to===to);
+  document.getElementById('shWriteBody').innerHTML=`
+    <div style="font-size:13px;color:var(--muted);font-weight:700">${esc(s.title)} · 받는 친구</div>
+    <div style="font-size:23px;font-weight:800;margin:2px 0 8px">${esc(f.name)}에게 🧡</div>
+    <label class="fld" style="margin-top:0">떠오르는 말 (누르면 들어가요)</label>
+    <div class="sh-chips">${SH_CHIPS.map(c=>`<button class="sh-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <label class="fld">하고 싶은 말</label>
+    <textarea id="shText" maxlength="150" style="min-height:100px" placeholder="친구에게 하고 싶은 말을 적어 주세요.">${esc(prev?prev.text:'')}</textarea>
+    <p class="hint" style="text-align:right;margin-top:3px"><span id="shLen">0</span> / 150자</p>
+    <label class="chk"><input type="checkbox" id="shAnon" ${prev&&prev.anon?'checked':''}/> 이름 없이 보내기 (선생님은 누가 썼는지 볼 수 있어요)</label>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="shSkip" style="--accent:var(--c-praise);flex:.55">${prev?'닫기':'건너뛰기'}</button><button class="btn" id="shSend" style="--accent:var(--c-praise)">${prev?'고치기':'보내고 다음 친구 →'}</button></div>`;
+  const ta=document.getElementById('shText'), len=document.getElementById('shLen');
+  const upd=()=>{ len.textContent=ta.value.length; }; ta.oninput=upd; upd();
+  document.querySelectorAll('#shWriteBody [data-chip]').forEach(b=>b.onclick=()=>{ const v=ta.value.trim(); ta.value=(v?v+' ':'')+b.dataset.chip; upd(); ta.focus(); });
+  document.getElementById('shSkip').onclick=()=>{ if(prev) closeShowerWrite(); else showerNext(to); };
+  document.getElementById('shSend').onclick=()=> sendShowerNote(to, !!prev);
+  document.getElementById('shWriteModal').classList.add('show');
+  setTimeout(()=>ta.focus(),50);
+}
+function closeShowerWrite(){ document.getElementById('shWriteModal').classList.remove('show'); shWriteTo=null; }
+function showerNext(after){
+  const s=shCurrent(); if(!s) return closeShowerWrite();
+  const counts=s.counts||{}; const mine=new Set(shNotes.map(n=>n.to)); mine.add(after);
+  const next=shTargets(s).filter(t=>t.no!==studentNo && !mine.has(t.no)).sort((a,b)=>(counts[a.no]||0)-(counts[b.no]||0))[0];
+  if(next) openShowerWrite(next.no); else { closeShowerWrite(); toast('모두에게 썼어요! 고마워요 🧡'); }
+}
+async function sendShowerNote(to, existed){
+  const s=shCurrent(); if(!s||!studentUser()) return;
+  const text=document.getElementById('shText').value.trim();
+  if(!text) return toast('하고 싶은 말을 적어 주세요');
+  const f=shTargets(s).find(t=>t.no===to);
+  const id=shNoteId(s.id,to,studentNo);
+  const data={showerId:s.id,to,toName:f?f.name:'',fromNo:studentNo,fromName:studentName||'',text,anon:document.getElementById('shAnon').checked,updatedAt:serverTimestamp()};
+  if(!existed){ data.hidden=false; data.createdAt=serverTimestamp(); }
+  const btn=document.getElementById('shSend'); btn.disabled=true;
+  try{
+    await setDoc(docRef('showerNotes',id), data, {merge:true});
+  }catch(e){ btn.disabled=false; return toast('보내지 못했어요. 칭찬샤워가 닫혔는지 확인해 주세요'); }
+  if(!existed){ try{ await updateDoc(docRef('showers',s.id),{['counts.'+to]:increment(1)}); }catch(e){} }
+  if(!shNotes.some(n=>n.id===id)) shNotes.push({id,...data});
+  toast(existed?'고쳤어요':'보냈어요 🧡');
+  if(existed) closeShowerWrite(); else showerNext(to);
+}
+
+/* ---------- 인쇄 (A4 한 사람 한 장, 글 수에 맞춰 글자 크기 자동) ---------- */
+function printShower(s, nos){
+  const roster=s.roster||[];
+  const nameOf=no=>(roster.find(r=>r.no===no)||{}).name||no;
+  const notesFor=no=>shNotes.filter(n=>n.to===no && !n.hidden).sort((a,b)=>String(a.fromNo).localeCompare(String(b.fromNo),'ko',{numeric:true}));
+  const sign=n=> n.anon ? '' : `<div class="w">- ${esc(n.fromName||'')}</div>`;
+  const tnote=no=> (shTeacherNotes[no]||'').trim();
+  let pages='', head='', css='';
+  if(s.mode==='all'){
+    const colors=['#fff4b8','#ffe0c2','#d8f0d0','#d6ecff','#f0dcff','#ffd9e3'];
+    head='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">';
+    css=`body{font-family:Pretendard,'Malgun Gothic',sans-serif;color:#1e2a3a}
+      .pg{display:flex;flex-direction:column;padding:13mm 12mm 10mm}
+      .hd{text-align:center;flex:0 0 auto}
+      .k{font-size:12px;letter-spacing:.3em;color:#e0902f;font-weight:800}
+      .t{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+      .t span{background:linear-gradient(transparent 60%,#ffe0c2 60%)}
+      .cols{column-gap:3.2mm;margin-top:6mm}
+      .pi{break-inside:avoid;border-radius:3px 12px 4px 10px;padding:.7em .8em;margin-bottom:.7em;line-height:1.5;color:#42371d;white-space:pre-wrap;word-break:break-word}
+      .pi .w{text-align:right;font-size:.78em;opacity:.7;margin-top:.2em}
+      .tn{margin-top:.4em;border-top:1.5px dashed #e8c9a0;padding-top:.6em;font-size:.95em}
+      .tn b{color:#e0902f;margin-right:.5em}
+      .ft{flex:0 0 auto;text-align:center;font-size:10px;color:#b5bfcc;margin-top:4mm}`;
+    nos.forEach(no=>{
+      const ns=notesFor(no); const colsN=ns.length<=6?2:3;
+      pages+=`<div class="pg"><div class="hd"><div class="k">${esc(classId)} · ${esc(s.title)}</div><div class="t">친구들이 본 <span>${esc(nameOf(no))}</span></div></div>
+        <div class="fit"><div class="cols" style="columns:${colsN}">${ns.map((n,i)=>`<div class="pi" style="background:${colors[i%6]};transform:rotate(${[-1.1,.8,-.4,1.2][i%4]}deg)">${esc(n.text)}${sign(n)}</div>`).join('')||'<div class="pi" style="background:#f3f3f3">아직 받은 글이 없어요.</div>'}</div>
+        ${tnote(no)?`<div class="tn"><b>선생님이</b>${esc(tnote(no))}</div>`:''}</div>
+        <div class="ft">우리 반 게시판 · 칭찬샤워 · ${shToday()}</div></div>`;
+    });
+  }else{
+    const fonts=["'Gaegu'","'Nanum Pen Script'","'Hi Melody'","'Gamja Flower'"], scale=[1,1.3,1.1,1];
+    const inks=['#2d5fa8','#c2416b','#2f7d4f','#7a4bb5','#d0662a','#1f2a44','#0f7a8a','#b03a2e'];
+    const deco=['♥','★','✿','☺','♪','✦'];
+    head='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Hi+Melody&family=Gamja+Flower&family=Jua&display=swap">';
+    css=`body{font-family:'Gaegu','Malgun Gothic',sans-serif}
+      .pg{padding:12mm 11mm 10mm;display:flex;flex-direction:column}
+      .frame{position:absolute;inset:5mm;border:2px dashed #f2b8c6;border-radius:24px}
+      .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4em 1em;grid-auto-flow:dense;align-content:space-evenly;min-height:100%;padding:0 .5em;box-sizing:border-box}
+      .center{grid-column:2/4;display:flex;align-items:center;justify-content:center;position:relative;min-height:290px;font-size:16px}
+      .circle{width:255px;height:255px;border-radius:50%;border:3px solid #f09ab0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#fff 60%,#fff3f6 100%);position:relative;z-index:1}
+      .hb{font-family:'Jua';font-size:20px;color:#e0667f;letter-spacing:.05em}
+      .nm{font-family:'Jua';font-size:54px;color:#1f2a44;line-height:1.1;margin:4px 0;max-width:230px;word-break:keep-all}
+      .sub{font-size:20px;color:#c2416b;font-weight:700}
+      .dt{font-size:14px;color:#8a97a8;margin-top:4px}
+      .deco{position:absolute;top:-6px;left:0;z-index:0}
+      .m{line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;align-self:center;padding:.2em .3em}
+      .m .d{font-size:.8em;margin-right:.25em}
+      .m .w{text-align:right;font-size:.8em;opacity:.75}
+      .tn{grid-column:1/-1;border-top:1.5px dotted #c9d2de;padding-top:.4em;color:#1f2a44;display:flex;gap:.6em}
+      .tn b{font-family:'Jua';font-weight:400;color:#2d7fd4;white-space:nowrap;font-size:.85em;margin-top:.15em}`;
+    const balloons = s.mode==='birthday'
+      ? `<svg class="deco" width="220" height="110" viewBox="-190 0 380 180">${[[-120,'#f09ab0',.9],[-55,'#7fb3e6',1.05],[55,'#f6c445',1.05],[120,'#9fd5a8',.9]].map(([x,c,k])=>`<g transform="translate(${x} 0) scale(${k})"><ellipse cx="0" cy="40" rx="26" ry="32" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M-4 72 L4 72 L0 78 Z" fill="${c}"/><path d="M0 78 q-8 20 4 40 t-2 40" fill="none" stroke="${c}" stroke-width="1.5"/></g>`).join('')}</svg>`
+      : `<svg class="deco" width="230" height="90" viewBox="0 0 230 90">${[[20,30,'#f6c445'],[70,12,'#f09ab0'],[120,34,'#7fb3e6'],[170,10,'#9fd5a8'],[205,40,'#f6c445']].map(([x,y,c])=>`<text x="${x}" y="${y+20}" font-size="24" fill="${c}">★</text>`).join('')}</svg>`;
+    nos.forEach(no=>{
+      const ns=notesFor(no);
+      const R=Math.max(4, Math.ceil((ns.length+4)/4));
+      const r0=Math.floor((R-2)/2)+1;
+      const cells=ns.map((n,i)=>{ const fi=i%4; return `<div class="m" style="font-family:${fonts[fi]};font-size:${scale[fi]}em;color:${inks[(i*3)%8]};transform:rotate(${[-4,3,-2,5,-3,2,-5,4][i%8]}deg)"><span class="d">${deco[i%6]}</span>${esc(n.text)}${sign(n)}</div>`; }).join('');
+      pages+=`<div class="pg"><div class="frame"></div><div class="fit"><div class="grid">
+        <div class="center" style="grid-row:${r0}/${r0+2}">${balloons}<div class="circle"><div class="hb">${s.mode==='birthday'?'HAPPY BIRTHDAY':'오늘의 주인공'}</div><div class="nm">${esc(nameOf(no))}</div><div class="sub">${esc(s.centerText||SH_CENTER[s.mode])}</div><div class="dt">${shToday()} · ${esc(classId)}반 친구들이</div></div></div>
+        ${cells}
+        ${tnote(no)?`<div class="tn" style="grid-row:${R+1}"><b>선생님이</b><span>${esc(tnote(no))}</span></div>`:''}
+      </div></div></div>`;
+    });
+  }
+  const w=window.open('','_blank');
+  if(!w){ toast('팝업이 차단됐어요. 팝업 허용 후 다시 시도하세요'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(s.title)}</title>${head}<style>
+    @page{size:A4;margin:0} html,body{margin:0;padding:0}
+    .pg{width:210mm;height:297mm;box-sizing:border-box;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+    .pg:last-child{page-break-after:auto}
+    .fit{flex:1 1 auto;min-height:0;overflow:hidden;position:relative}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @media screen{body{background:#888}.pg{margin:10px auto;box-shadow:0 2px 12px rgba(0,0,0,.3)}}
+    ${css}</style></head><body>${pages}
+    <scr`+`ipt>
+    function fitAll(){document.querySelectorAll('.fit').forEach(function(b){var lo=8,hi=44;for(var i=0;i<16;i++){var m=(lo+hi)/2;b.style.fontSize=m+'px';if(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+4)hi=m;else lo=m;}b.style.fontSize=Math.floor(lo*10)/10+'px';});}
+    var done=false;function go(){if(done)return;done=true;fitAll();window.__fitted=true;if(!window.__noPrint)setTimeout(function(){window.print();},300);}
+    var started=false;function after(){if(started)return;started=true;var f=document.fonts&&document.fonts.ready;if(f){Promise.race([f,new Promise(function(r){setTimeout(r,2000);})]).then(go);}else go();}
+    window.addEventListener('load',after);setTimeout(after,4000);
+    </scr`+`ipt></body></html>`);
+  w.document.close();
+}
+shReady=true;
+
 /* ===== 실시간 구독 ===== */
 let unsubs=[];
 function startListeners(){
@@ -860,6 +1263,10 @@ function startListeners(){
   unsubs.push(onSnapshot(query(col('praises'),orderBy('createdAt','desc')),s=>{
     renderPraise(s.docs.map(d=>({id:d.id,...d.data()})));
   }));
+  unsubs.push(onSnapshot(query(col('showers'),orderBy('createdAt','desc')),s=>{
+    allShowers = s.docs.map(d=>({id:d.id,...d.data()}));
+    renderShower();
+  }, err=>{ }));
   unsubs.push(onSnapshot(query(col('reportActivities'),orderBy('order','asc')),s=>{
     allActivities = s.docs.map(d=>({id:d.id,...d.data()}));
     renderReportPanel();
@@ -1871,7 +2278,8 @@ const BACKUP_COLS = [
   ['suggestions','건의·상담'],['duties','1인1역'],['praises','칭찬 벽'],
   ['meritPoints','상벌점 명단·점수'],['meritMeta','상벌점 정보'],
   ['reportActivities','보고서 활동·차시'],['reportSubmissions','보고서 제출물'],
-  ['reportRecords','생기부 기록'],['reportStudents','학생 가입 정보']
+  ['reportRecords','생기부 기록'],['reportStudents','학생 가입 정보'],
+  ['showers','칭찬샤워'],['showerNotes','칭찬샤워 글'],['showerTeacher','칭찬샤워 선생님 한마디']
 ];
 function bkEncode(v){
   if(v===null||v===undefined) return v;
@@ -1930,6 +2338,8 @@ function bkText(name,d){
   if(name==='praises') return `→ ${s(d.to)} : ${s(d.text)} <span class="hint">— ${s(d.from)}</span>`;
   if(name==='suggestions') return `[${s(d.category)}] ${s(d.name)} : ${s(d.text)}`;
   if(name==='meritPoints') return `${s(d.studentNo)} ${s(d.name)} · 상점 ${s(d.merit)} · 벌점 ${s(d.demerit)}`;
+  if(name==='showers') return `${s(d.title)} · ${s(d.mode)}`;
+  if(name==='showerNotes') return `→ ${s(d.toName||d.to)} : ${s(d.text)} <span class="hint">— ${s(d.fromName||d.fromNo)}${d.hidden?' (숨김)':''}</span>`;
   if(name==='reportStudents') return `${s(d.studentNo)} ${s(d.name)}`;
   if(name==='reportActivities') return `${s(d.area)} · ${s(d.title||d.name)}`;
   if(name==='duties') return Object.entries(d).filter(([k,x])=>typeof x==='string'&&x.trim()).map(([k,x])=>`<div style="white-space:pre-wrap">${s(x)}</div>`).join('');

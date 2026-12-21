@@ -244,6 +244,20 @@
   .sh-pick{display:flex;flex-wrap:wrap;gap:6px;max-height:170px;overflow:auto;padding:2px}
   .sh-pick label{font-size:13px;font-weight:600;border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;display:flex;gap:5px;align-items:center;cursor:pointer;background:#fff}
   .sh-pick input{accent-color:var(--c-praise)}
+  :root{--c-news:#5b6b7f}
+  .tab[data-k="news"] .dot{background:var(--c-news)}
+  .tab.active[data-k="news"]{background:var(--c-news)}
+  .tab.active[data-k="news"] .dot{background:#fff}
+  .sh-chip.on,.sh-chip.on:hover{background:var(--c-news);border-color:var(--c-news);color:#fff}
+  .nslots{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .nslot{display:grid;grid-template-columns:110px 1fr 100px 30px;gap:6px;align-items:center;font-size:13px}
+  .nslot select{font-size:13px;padding:6px 8px}
+  .ne-photos{display:flex;gap:8px;flex-wrap:wrap;min-height:20px}
+  .ne-ph{position:relative;width:96px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line-strong);background:#eee}
+  .ne-ph img{width:100%;height:100%;object-fit:cover}
+  .ne-ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+  .ne-add{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;border:1px dashed var(--c-news);color:var(--c-news);border-radius:8px;padding:7px 12px;cursor:pointer}
+  @media (max-width:560px){ .nslot{grid-template-columns:1fr 1fr} .nslot b{grid-column:1/-1} }
   :root{--c-mood:#d6457a}
   .tab[data-k="mood"] .dot{background:var(--c-mood)}
   .tab.active[data-k="mood"]{background:var(--c-mood)}
@@ -319,6 +333,7 @@
     <button class="tab" data-k="report"><span class="dot"></span>보고서</button>
     <button class="tab" data-k="merit"><span class="dot"></span>상벌점</button>
     <button class="tab" data-k="mood"><span class="dot"></span>기분</button>
+    <button class="tab" data-k="news"><span class="dot"></span>신문</button>
   </nav>
 </header>
 
@@ -522,6 +537,11 @@
     <div id="moodRoot"></div>
   </section>
 
+  <!-- ===================== 학급 신문 ===================== -->
+  <section class="panel" data-panel="news">
+    <div id="newsRoot"></div>
+  </section>
+
 </div>
 
 <div class="modal-bg" id="classModal">
@@ -558,6 +578,13 @@
   <div class="modal">
     <button class="modal-x" data-close aria-label="닫기">×</button>
     <div id="shWriteBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="newsEditModal">
+  <div class="modal">
+    <button class="modal-x" data-close aria-label="닫기">×</button>
+    <div id="newsEditBody"></div>
   </div>
 </div>
 
@@ -2940,6 +2967,7 @@ function applyMode(){
   if(document.getElementById('reportRoot')) renderReportPanel();
   if(shReady){ shNotesFor=null; renderShower(true); }
   if(moodReady){ moodAnsFor=null; renderMoodPanel(true); }
+  if(newsReady){ newsArtsFor=null; renderNewsPanel(); }
 }
 document.getElementById('modeBtn').onclick=()=>{
   if(isTeacher){ if(auth) signOut(auth); }
@@ -2967,10 +2995,11 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
   document.querySelector(`[data-panel="${t.dataset.k}"]`).classList.add('active');
-  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood'};
+  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news'};
   document.documentElement.style.setProperty('--accent',`var(${colors[t.dataset.k]})`);
   if(t.dataset.k==='report') renderReportPanel();
   if(t.dataset.k==='merit') renderMeritPanel();
+  if(t.dataset.k==='news') renderNewsPanel();
 });
 
 document.querySelectorAll('.modal-bg').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show')});
@@ -3827,6 +3856,422 @@ function startMoodListeners(){
 }
 moodReady=true;
 
+
+/* =========================================================
+   학급 신문 (호마다 이름·틀·코너를 바꾸고, 기사·사진을 모아 지면으로)
+   - 기사 newsArticles, 사진 newsPhotos(한 장씩 따로, 작게 줄여 저장)
+   - 발행하면 실린 기사·사진에 pub:true → 학생도 '지난 신문'에서 봄
+   ========================================================= */
+var newsReady=false;
+var allIssues=[], newsSel=null, newsArts=[], newsArtsUnsub=null, newsArtsFor=null;
+var newsPhotoCache={}, newsView=null, newsEdit=null, newsNewOpen=false;
+const NEWS_CORNERS=['우리 반 소식','친구 인터뷰','추천해요','사진 한 장','자유 기고'];
+const NEWS_T={
+  headline:{label:'머리기사형', pages:[[{c:'1/7',r:'1',pos:'side',big:1},{c:'1/3',r:'2',pos:'top'},{c:'3/5',r:'2',pos:'top'},{c:'5/7',r:'2',pos:'top'},{c:'1/7',r:'3',pos:'none'}]], rows:['5fr 3.4fr 1.6fr']},
+  album:{label:'앨범형 (사진 많이)', pages:[[{c:'1/3',r:'1',pos:'top'},{c:'3/5',r:'1',pos:'top'},{c:'5/7',r:'1',pos:'top'},{c:'1/3',r:'2',pos:'top'},{c:'3/5',r:'2',pos:'top'},{c:'5/7',r:'2',pos:'top'}]], rows:['1fr 1fr']},
+  even:{label:'소식지형 (칸 고르게)', pages:[[{c:'1/4',r:'1',pos:'side'},{c:'4/7',r:'1',pos:'side'},{c:'1/4',r:'2',pos:'side'},{c:'4/7',r:'2',pos:'side'},{c:'1/4',r:'3',pos:'side'},{c:'4/7',r:'3',pos:'side'}]], rows:['1fr 1fr 1fr']},
+  two:{label:'2면 (머리기사형 + 소식지형)', pages:[
+    [{c:'1/7',r:'1',pos:'side',big:1},{c:'1/3',r:'2',pos:'top'},{c:'3/5',r:'2',pos:'top'},{c:'5/7',r:'2',pos:'top'},{c:'1/7',r:'3',pos:'none'}],
+    [{c:'1/4',r:'1',pos:'side'},{c:'4/7',r:'1',pos:'side'},{c:'1/4',r:'2',pos:'side'},{c:'4/7',r:'2',pos:'side'},{c:'1/4',r:'3',pos:'side'},{c:'4/7',r:'3',pos:'side'}]], rows:['5fr 3.4fr 1.6fr','1fr 1fr 1fr']}
+};
+const POS_L={top:'사진 위',side:'사진 옆',none:'사진 없음'};
+function newsSlotDefs(tpl){ const t=NEWS_T[tpl]||NEWS_T.headline; const out=[]; t.pages.forEach((pg,pi)=>pg.forEach(s=>out.push({...s,page:pi}))); return out; }
+function newsCur(){ const l=newsList(); return l.find(x=>x.id===newsSel) || l[0] || null; }
+function newsList(){ return allIssues.filter(x=>!x.archived && (isTeacher || x.open || x.published)); }
+function newsCornerName(iss,id){ const c=(iss.corners||[]).find(c=>c.id===id); return c?c.name:''; }
+function newsCid(){ return 'c'+Math.random().toString(36).slice(2,8); }
+function escQ(s){ return esc(String(s??'')).replace(/"/g,'&quot;'); }
+
+function subscribeNewsArts(){
+  const iss=newsCur();
+  const me = isTeacher ? 'T' : (studentUser()&&studentNo ? 'S'+studentNo : '');
+  const key = (iss&&me) ? me+'|'+iss.id : null;
+  if(key===newsArtsFor) return;
+  if(newsArtsUnsub){ newsArtsUnsub(); newsArtsUnsub=null; }
+  newsArts=[]; newsArtsFor=key;
+  if(!key||!db) return;
+  const q = isTeacher ? query(col('newsArticles'), where('issueId','==',iss.id))
+                      : query(col('newsArticles'), where('issueId','==',iss.id), where('authorNo','==',studentNo));
+  newsArtsUnsub=onSnapshot(q, s=>{ newsArts=s.docs.map(d=>({id:d.id,...d.data()})); renderNewsPanel(); }, err=>{});
+}
+async function newsPhotos(ids){
+  const out={};
+  await Promise.all((ids||[]).map(async id=>{
+    if(newsPhotoCache[id]){ out[id]=newsPhotoCache[id]; return; }
+    try{ const s=await getDoc(docRef('newsPhotos',id)); if(s.exists()){ newsPhotoCache[id]=s.data().data; out[id]=s.data().data; } }catch(e){}
+  }));
+  return out;
+}
+/* 사진 줄이기: 긴 변 1280px, JPEG, 약 350KB 아래로 */
+function newsShrink(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{ const img=new Image(); img.onload=()=>{
+      let max=1280, q=0.78, url='';
+      for(let k=0;k<6;k++){
+        const r=Math.min(1,max/Math.max(img.width,img.height));
+        const cv=document.createElement('canvas'); cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r);
+        const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0,cv.width,cv.height);
+        url=cv.toDataURL('image/jpeg',q);
+        if(url.length<350000) break;
+        max=Math.round(max*0.8); q=Math.max(0.55,q-0.06);
+      }
+      res(url);
+    }; img.onerror=()=>rej(new Error('img')); img.src=fr.result; };
+    fr.onerror=()=>rej(fr.error); fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- 지면 HTML (인쇄·미리보기·지난 신문 보기 공용) ---------- */
+function newsDocHTML(iss, arts, photos, opt){
+  opt=opt||{};
+  const defs=newsSlotDefs(iss.template); const T=NEWS_T[iss.template]||NEWS_T.headline;
+  const slots=iss.slots||[];
+  const byId={}; arts.forEach(a=>byId[a.id]=a);
+  const pageCount=T.pages.length;
+  let html='', k=0;
+  T.pages.forEach((pg,pi)=>{
+    let cells='';
+    pg.forEach((d)=>{
+      const i=k++; const sl=slots[i]||{}; const a=byId[sl.articleId];
+      const pos=sl.pos||d.pos;
+      if(!a){ cells+=`<div class="sl empty" style="grid-column:${d.c};grid-row:${d.r}">${opt.preview?`<div class="emp">${i+1}번 칸 · 비어 있음</div>`:''}</div>`; return; }
+      const ph=(a.photoIds||[]).map(id=>photos[id]).filter(Boolean);
+      const phHTML = (pos!=='none' && ph.length) ? `<div class="ph ph${Math.min(ph.length,3)}">${ph.slice(0,3).map(u=>`<img src="${u}">`).join('')}${a.caption?`<div class="cap">▲ ${esc(a.caption)}</div>`:''}</div>` : '';
+      const by = a.byTeacher ? (a.authorName||'선생님') : (a.anon ? '' : (a.authorName||a.authorNo||''));
+      const longB=String(a.body||'').length>420;
+      cells+=`<div class="sl pos-${pos}${d.big?' big':''}${d.big&&longB&&!(pos==='side'&&ph.length)?' cols':''}${ph.length&&!String(a.body||'').trim()?' photo-only':''}" style="grid-column:${d.c};grid-row:${d.r}"><div class="fb" data-max="${d.big?20:15}">
+        <div class="kk">${esc(newsCornerName(iss,a.corner)||'')}</div>
+        ${a.title?`<div class="tt">${esc(a.title)}</div>`:''}
+        ${pos==='top'||(pos==='side'&&d.big)?phHTML:''}
+        <div class="bd">${pos==='side'&&!d.big?phHTML:''}${esc(a.body||'').replace(/\n/g,'<br>')}</div>
+        ${by?`<div class="by">글 ${esc(by)}</div>`:''}
+      </div></div>`;
+    });
+    html+=`<div class="pg">${pi===0?`
+      <div class="topl"><span>${esc(iss.date||'')}</span><span>${esc(classId)}반 학급신문</span><span>제${esc(String(iss.no||1))}호</span></div>
+      <div class="mast">${esc(iss.name||'우리 반 신문')}</div>
+      <div class="subt">${esc(iss.subtitle||'')}</div>`:`<div class="topl"><span>${esc(iss.name||'')} 제${esc(String(iss.no||1))}호</span><span></span><span>${pi+1}면</span></div>`}
+      <div class="grid" style="grid-template-rows:${T.rows[pi]}">${cells}</div>
+      <div class="foot">${esc(classId)}반 · ${esc(iss.name||'')} · ${pi+1} / ${pageCount}</div></div>`;
+  });
+  const css=`@page{size:A4;margin:0} html,body{margin:0;padding:0;background:${opt.preview?'#d9dde4':'#fff'}}
+    *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-family:Pretendard,'Malgun Gothic',sans-serif;color:#222}
+    .pg{width:210mm;height:297mm;padding:11mm 12mm 9mm;display:flex;flex-direction:column;background:#fbf9f3;overflow:hidden;page-break-after:always;position:relative}
+    .pg:last-child{page-break-after:auto}
+    ${opt.preview?'.pg{margin:0 auto 10px;box-shadow:0 2px 10px rgba(0,0,0,.25)}':''}
+    .topl{display:flex;justify-content:space-between;font-size:10.5px;border-bottom:1px solid #222;padding-bottom:3px}
+    .mast{text-align:center;font-family:'Noto Serif KR',serif;font-weight:900;font-size:58px;letter-spacing:.12em;line-height:1.15;margin-top:4px;word-break:keep-all}
+    .subt{text-align:center;font-size:12px;letter-spacing:.2em;border-bottom:4px double #222;padding-bottom:6px;min-height:22px}
+    .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:8px}
+    .sl{min-height:0;min-width:0;padding:8px 10px;border-bottom:1px solid #bbb;border-right:1px solid #ddd;overflow:hidden}
+    ${opt.preview?'':'.sl.empty{border-color:transparent}'}
+    .sl.empty{background:${opt.preview?'repeating-linear-gradient(45deg,#f3efe4,#f3efe4 8px,#ede7d8 8px,#ede7d8 16px)':'transparent'};display:flex;align-items:center;justify-content:center}
+    .emp{color:#9a8f72;font-size:13px;font-weight:700}
+    .fb{height:100%;overflow:hidden}
+    .kk{font-size:.78em;font-weight:800;color:#a0522d;margin-bottom:.15em}
+    .tt{font-size:1.45em;font-weight:800;letter-spacing:-.03em;line-height:1.25;margin-bottom:.35em;word-break:keep-all}
+    .big .tt{font-size:2em}
+    .bd{font-size:1em;line-height:1.7;text-align:justify;word-break:break-word}
+    .cols .bd{column-count:2;column-gap:1.2em}
+    .by{font-size:.75em;color:#888;text-align:right;margin-top:.2em}
+    .ph{display:flex;flex-wrap:wrap;gap:.3em;margin:.2em 0 .45em}
+    .ph img{object-fit:cover;border-radius:2px;background:#ddd}
+    .pos-top .ph img{height:9em;flex:1 1 0;min-width:0}
+    .pos-top.photo-only .ph img{height:auto;max-height:100%}
+    .pos-side .ph{float:right;width:44%;margin:0 0 .4em .8em}
+    .big.pos-side .ph{width:48%}
+    .pos-side .ph img{width:100%;max-height:13em}
+    .pos-side .ph.ph2 img,.pos-side .ph.ph3 img{width:calc(50% - .15em);height:6.5em}
+    .cap{font-size:.72em;color:#555;width:100%}
+    .foot{text-align:center;font-size:9.5px;color:#999;margin-top:4px}`;
+  const fit=`function fitAll(){document.querySelectorAll('.fb').forEach(function(b){var lo=6,hi=+(b.dataset.max||16);for(var i=0;i<14;i++){var m=(lo+hi)/2;b.style.fontSize=m+'px';if(b.scrollHeight>b.clientHeight+1)hi=m;else lo=m;}b.style.fontSize=Math.floor(lo*10)/10+'px';});}`;
+  return {css, html, fit, pageCount};
+}
+function newsWindowDoc(iss, d, preview, autoPrint){
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(iss.name||'신문')} 제${esc(String(iss.no||1))}호</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&display=swap">
+  <style>${d.css}${preview?'body{zoom:var(--z,1)}':''}</style></head><body>${d.html}
+  <scr`+`ipt>${d.fit}
+  var done=false;function go(){if(done)return;done=true;fitAll();window.__fitted=true;${autoPrint?'if(!window.__noPrint)setTimeout(function(){window.print();},300);':''}}
+  var started=false;function after(){if(started)return;started=true;var f=document.fonts&&document.fonts.ready;if(f){Promise.race([f,new Promise(function(r){setTimeout(r,2000);})]).then(go);}else go();}
+  window.addEventListener('load',after);setTimeout(after,3000);
+  </scr`+`ipt></body></html>`;
+}
+async function newsGather(iss, arts){
+  const used=(iss.slots||[]).map(s=>s&&s.articleId).filter(Boolean);
+  const as=arts.filter(a=>used.includes(a.id));
+  const photos=await newsPhotos(as.flatMap(a=>a.photoIds||[]));
+  return {as, photos};
+}
+async function newsPrint(iss){
+  const {as,photos}=await newsGather(iss,newsArts);
+  const w=window.open('','_blank'); if(!w) return toast('팝업이 차단됐어요. 팝업 허용 후 다시 시도하세요');
+  w.document.write(newsWindowDoc(iss, newsDocHTML(iss,as,photos,{}), false, true)); w.document.close();
+}
+async function newsShowIn(frameBox, iss, arts, preview){
+  const {as,photos}=await newsGather(iss,arts);
+  const d=newsDocHTML(iss,as,photos,{preview});
+  const wpx=frameBox.clientWidth||700, z=Math.min(1,(wpx-4)/794);
+  frameBox.innerHTML=`<iframe style="width:100%;border:0;height:${Math.ceil(d.pageCount*(1123+10)*z)+10}px;background:#d9dde4;border-radius:10px"></iframe>`;
+  const f=frameBox.querySelector('iframe');
+  f.srcdoc=newsWindowDoc(iss,d,true,false).replace('<body>',`<body style="--z:${z}">`);
+}
+
+/* ---------- 신문 탭 ---------- */
+function renderNewsPanel(){
+  if(!newsReady) return;
+  const root=document.getElementById('newsRoot'); if(!root) return;
+  if(newsView){ return renderNewsViewer(root); }
+  subscribeNewsArts();
+  const keep=document.activeElement && root.contains(document.activeElement) && document.activeElement.id ? {id:document.activeElement.id, v:document.activeElement.value, s:document.activeElement.selectionStart} : null;
+  root.innerHTML = isTeacher ? teacherNewsHTML() : studentNewsHTML();
+  isTeacher ? bindTeacherNews() : bindStudentNews();
+  if(keep){ const el=document.getElementById(keep.id); if(el){ if(el.value!==undefined && el.tagName!=='SELECT') el.value=keep.v; el.focus(); try{ el.setSelectionRange(keep.s,keep.s);}catch(e){} } }
+  const pv=document.getElementById('newsPreview'); const iss=newsCur();
+  if(pv && iss) newsShowIn(pv, iss, newsArts, true);
+}
+function pastNewsHTML(){
+  const pub=allIssues.filter(x=>x.published && !x.archived);
+  return `<div class="card"><h2>📚 지난 신문</h2>${pub.length?`<div class="sh-list">${pub.map(x=>`<button class="sh-pill" data-view="${x.id}">${esc(x.name)} 제${esc(String(x.no||1))}호 <span class="st">${esc(x.date||'')}</span></button>`).join('')}</div>`:'<p class="sub" style="margin:0">아직 발행한 신문이 없어요.</p>'}</div>`;
+}
+function renderNewsViewer(root){
+  const iss=allIssues.find(x=>x.id===newsView); if(!iss){ newsView=null; return renderNewsPanel(); }
+  root.innerHTML=`<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small ghost" id="nvBack" style="--accent:var(--c-news)">← 목록으로</button><b>${esc(iss.name)} 제${esc(String(iss.no||1))}호</b><span class="hint" style="margin:0">${esc(iss.date||'')}</span><span style="flex:1"></span><button class="btn small" id="nvPrint" style="background:var(--c-news)">🖨 인쇄 / PDF</button></div><div id="nvFrame" style="margin-top:12px"><div class="empty">불러오는 중…</div></div></div>`;
+  document.getElementById('nvBack').onclick=()=>{ newsView=null; renderNewsPanel(); };
+  (async()=>{
+    let arts=[];
+    try{ const s=await getDocs(isTeacher?query(col('newsArticles'),where('issueId','==',iss.id)):query(col('newsArticles'),where('issueId','==',iss.id),where('pub','==',true))); arts=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+    const box=document.getElementById('nvFrame'); if(!box) return;
+    newsShowIn(box, iss, arts, false);
+    document.getElementById('nvPrint').onclick=async()=>{ const {as,photos}=await newsGather(iss,arts); const w=window.open('','_blank'); if(!w) return toast('팝업이 차단됐어요'); w.document.write(newsWindowDoc(iss,newsDocHTML(iss,as,photos,{}),false,true)); w.document.close(); };
+  })();
+}
+
+/* ---------- 선생님 ---------- */
+function teacherNewsHTML(){
+  const list=newsList(); const iss=newsCur();
+  const last=allIssues[0];
+  const newCard = `<div class="card"><h2>📰 신문 <span style="flex:1"></span><button class="btn small ${newsNewOpen?'ghost':''}" id="nNewToggle" style="${newsNewOpen?'--accent:var(--c-news)':'background:var(--c-news)'}">${newsNewOpen?'닫기':'+ 새 호 만들기'}</button></h2>
+    ${newsNewOpen?`<p class="sub">지난 호의 이름과 코너를 이어받아요. 모두 나중에 바꿀 수 있어요.</p>
+    <div class="row"><div><label class="fld">신문 이름</label><input type="text" id="nnName" maxlength="20" value="${escQ(last?last.name:'우리 반 신문')}"/></div>
+    <div style="flex:.5"><label class="fld">호수</label><input type="text" id="nnNo" value="${(Math.max(0,...allIssues.map(x=>+x.no||0))+1)}"/></div></div>
+    <label class="fld">부제 (선택)</label><input type="text" id="nnSub" maxlength="40" value="${escQ(last?last.subtitle||'':'우리 반 이야기, 한 장의 신문으로')}"/>
+    <div class="row"><div><label class="fld">신문 날짜</label><input type="text" id="nnDate" placeholder="예: 2027년 3월 31일" value=""/></div><div><label class="fld">기사 마감 (선택)</label><input type="date" id="nnDue"/></div></div>
+    <label class="fld">지면 틀</label><select id="nnTpl">${Object.entries(NEWS_T).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('')}</select>
+    <div style="height:12px"></div><button class="btn small" id="nnCreate" style="background:var(--c-news)">만들고 기사 받기 시작</button>`:''}
+    ${list.length?`<div class="sh-list" style="margin-top:10px">${list.map(x=>`<button class="sh-pill ${iss&&x.id===iss.id?'on':''}" data-iid="${x.id}" style="${iss&&x.id===iss.id?'background:#eef1f5;border-color:#5b6b7f;color:#334155':''}">${esc(x.name)} 제${esc(String(x.no||1))}호<span class="st ${x.open?'open':''}">${x.published?'발행':x.open?'기사 받는 중':'준비'}</span></button>`).join('')}</div>`:''}
+  </div>`;
+  if(!iss) return newCard+pastNewsHTML();
+  const defs=newsSlotDefs(iss.template); const slots=iss.slots||[];
+  const cornersVis=(iss.corners||[]);
+  const usedIds=slots.map(s=>s&&s.articleId).filter(Boolean);
+  const arts=newsArts.slice().sort((a,b)=>((a.createdAt&&a.createdAt.seconds)||0)-((b.createdAt&&b.createdAt.seconds)||0));
+  return newCard+`
+  <div class="card" style="border-top:4px solid var(--c-news)">
+    <h2>${esc(iss.name)} 제${esc(String(iss.no||1))}호 설정</h2>
+    <div class="row"><div><label class="fld">신문 이름</label><input type="text" id="niName" maxlength="20" value="${escQ(iss.name)}"/></div><div style="flex:.45"><label class="fld">호수</label><input type="text" id="niNo" value="${escQ(iss.no)}"/></div></div>
+    <label class="fld">부제</label><input type="text" id="niSub" maxlength="40" value="${escQ(iss.subtitle||'')}"/>
+    <div class="row"><div><label class="fld">신문 날짜</label><input type="text" id="niDate" value="${escQ(iss.date||'')}"/></div><div><label class="fld">기사 마감</label><input type="date" id="niDue" value="${escQ(iss.due||'')}"/></div></div>
+    <label class="fld">코너 (이름을 바로 고칠 수 있어요. 안 쓰는 코너는 숨기면 기사는 그대로 남아요)</label>
+    <div>${cornersVis.map((c,i)=>`<div class="row" style="align-items:center;margin:4px 0;flex-wrap:nowrap"><input type="text" class="niCorner" data-ci="${i}" maxlength="16" value="${escQ(c.name)}" style="${c.hidden?'opacity:.45':''}"/><button class="sh-mini niHide" data-ci="${i}" style="flex:0 0 auto">${c.hidden?'보이기':'숨기기'}</button></div>`).join('')}</div>
+    <button class="sh-mini" id="niAddCorner" style="margin-top:4px">+ 코너 더하기</button>
+    <div style="height:12px"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="niSave" style="background:var(--c-news);flex:0 0 auto">설정 저장</button>
+      <button class="btn small ghost" id="niOpen" style="--accent:var(--c-news);flex:0 0 auto">${iss.open?'기사 그만 받기':'기사 받기 시작'}</button>
+      <button class="btn small ghost" id="niArchive" style="--accent:var(--danger);flex:0 0 auto">목록에서 치우기</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>들어온 기사 ${arts.length} <span style="flex:1"></span><button class="btn small ghost" id="naFromClass" style="--accent:var(--c-news)">칭찬샤워·기분 결과 가져오기</button><button class="btn small" id="naNew" style="background:var(--c-news)">+ 선생님이 쓰기</button></h2>
+    <p class="sub">고치기를 누르면 글과 사진을 바꿀 수 있어요. 사진은 Ctrl+V로 붙여 넣어도 돼요.</p>
+    ${arts.length?arts.map(a=>`<div class="sh-note" style="${usedIds.includes(a.id)?'border-color:#5b6b7f;background:#f4f6f9':''}"><div class="tx"><div style="font-size:11.5px;color:var(--muted);font-weight:700">${esc(newsCornerName(iss,a.corner)||'코너 없음')} · ${a.byTeacher?'선생님':esc((a.authorNo||'')+' '+(a.authorName||''))}${(a.photoIds||[]).length?` · 📷 ${(a.photoIds||[]).length}장`:''}${usedIds.includes(a.id)?` · <b style="color:var(--c-news)">${usedIds.indexOf(a.id)+1}번 칸</b>`:''}</div><b>${esc(a.title||'(제목 없음)')}</b><div style="font-size:13px;color:var(--ink-soft);max-height:3.2em;overflow:hidden">${esc(a.body||'')}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="sh-mini" data-aedit="${a.id}">고치기</button><button class="sh-mini" data-adel="${a.id}">지우기</button></div></div>`).join(''):'<div class="empty">아직 들어온 기사가 없어요.</div>'}
+  </div>
+  <div class="card">
+    <h2>지면 짜기 <span style="flex:1"></span><button class="btn small" id="nPrint" style="background:var(--c-news)">🖨 A4 인쇄 / PDF</button></h2>
+    <label class="fld" style="margin-top:0">지면 틀</label>
+    <select id="niTpl">${Object.entries(NEWS_T).map(([k,t])=>`<option value="${k}" ${iss.template===k?'selected':''}>${t.label}</option>`).join('')}</select>
+    <div class="nslots">${defs.map((d,i)=>{ const sl=slots[i]||{}; return `<div class="nslot"><b>${i+1}번 칸${d.big?' (머리기사)':''}${NEWS_T[iss.template].pages.length>1?` · ${d.page+1}면`:''}</b>
+      <select class="nsArt" data-si="${i}"><option value="">— 비워 두기 —</option>${arts.map(a=>`<option value="${a.id}" ${sl.articleId===a.id?'selected':''}>${esc((newsCornerName(iss,a.corner)?'['+newsCornerName(iss,a.corner)+'] ':'')+(a.title||'(제목 없음)'))}</option>`).join('')}</select>
+      <select class="nsPos" data-si="${i}">${Object.entries(POS_L).map(([k,l])=>`<option value="${k}" ${(sl.pos||d.pos)===k?'selected':''}>${l}</option>`).join('')}</select>
+      ${i>0?`<button class="sh-mini nsUp" data-si="${i}" title="앞 칸과 바꾸기">↑</button>`:'<span style="width:30px"></span>'}</div>`; }).join('')}</div>
+    <p class="hint">글이 길면 그 칸 글자가 자동으로 작아져요. ↑는 앞 칸과 기사를 맞바꿔요.</p>
+    <div id="newsPreview" style="margin-top:10px"></div>
+    <hr class="soft"/>
+    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><button class="btn small" id="niPublish" style="background:${iss.published?'var(--muted)':'var(--c-news)'};flex:0 0 auto">${iss.published?'발행 취소':'📢 발행하기'}</button><span class="hint" style="margin:0">${iss.published?'학생들이 지난 신문에서 볼 수 있어요.':'발행하면 학생들이 신문 탭의 지난 신문에서 볼 수 있어요. 기사도 더 받지 않아요.'}</span></div>
+  </div>`+pastNewsHTML();
+}
+function bindTeacherNews(){
+  const root=document.getElementById('newsRoot'); const iss=newsCur();
+  const g=id=>document.getElementById(id);
+  g('nNewToggle').onclick=()=>{ newsNewOpen=!newsNewOpen; renderNewsPanel(); };
+  root.querySelectorAll('[data-iid]').forEach(b=>b.onclick=()=>{ newsSel=b.dataset.iid; renderNewsPanel(); });
+  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ newsView=b.dataset.view; renderNewsPanel(); });
+  if(g('nnCreate')) g('nnCreate').onclick=async()=>{
+    const last=allIssues[0];
+    const corners = last&&last.corners&&last.corners.length ? last.corners.map(c=>({...c})) : NEWS_CORNERS.map(n=>({id:newsCid(),name:n,hidden:false}));
+    const ref=await addDoc(col('newsIssues'),{name:g('nnName').value.trim()||'우리 반 신문', no:g('nnNo').value.trim()||'1', subtitle:g('nnSub').value.trim(), date:g('nnDate').value.trim(), due:g('nnDue').value, template:g('nnTpl').value, corners, slots:[], open:true, published:false, archived:false, createdAt:serverTimestamp()});
+    newsSel=ref.id; newsNewOpen=false; toast('새 호를 만들었어요. 학생들이 기사를 낼 수 있어요');
+  };
+  if(!iss) return;
+  const corners=(iss.corners||[]).map(c=>({...c}));
+  const readCorners=()=>{ root.querySelectorAll('.niCorner').forEach(inp=>{ corners[+inp.dataset.ci].name=inp.value.trim()||corners[+inp.dataset.ci].name; }); return corners; };
+  root.querySelectorAll('.niHide').forEach(b=>b.onclick=async()=>{ const cs=readCorners(); cs[+b.dataset.ci].hidden=!cs[+b.dataset.ci].hidden; await updateDoc(docRef('newsIssues',iss.id),{corners:cs}); });
+  g('niAddCorner').onclick=async()=>{ const cs=readCorners(); cs.push({id:newsCid(),name:'새 코너',hidden:false}); await updateDoc(docRef('newsIssues',iss.id),{corners:cs}); };
+  g('niSave').onclick=async()=>{ await updateDoc(docRef('newsIssues',iss.id),{name:g('niName').value.trim()||iss.name, no:g('niNo').value.trim()||iss.no, subtitle:g('niSub').value.trim(), date:g('niDate').value.trim(), due:g('niDue').value, corners:readCorners()}); toast('저장했어요'); };
+  g('niOpen').onclick=async()=>{ await updateDoc(docRef('newsIssues',iss.id),{open:!iss.open}); };
+  g('niArchive').onclick=async()=>{ if(!confirm('목록에서 치울까요? 기사와 사진은 지워지지 않고 백업에도 남아요.')) return; await updateDoc(docRef('newsIssues',iss.id),{archived:true,open:false}); newsSel=null; };
+  g('niTpl').onchange=async()=>{ await updateDoc(docRef('newsIssues',iss.id),{template:g('niTpl').value}); };
+  const slotArr=()=>{ const n=newsSlotDefs(iss.template).length; const s=(iss.slots||[]).slice(0,n); while(s.length<n) s.push({}); return s.map(x=>({articleId:x.articleId||'',pos:x.pos||''})); };
+  root.querySelectorAll('.nsArt').forEach(sel=>sel.onchange=async()=>{ const s=slotArr(); const i=+sel.dataset.si; s.forEach((x,j)=>{ if(j!==i && sel.value && x.articleId===sel.value) x.articleId=''; }); s[i].articleId=sel.value; await updateDoc(docRef('newsIssues',iss.id),{slots:s}); });
+  root.querySelectorAll('.nsPos').forEach(sel=>sel.onchange=async()=>{ const s=slotArr(); s[+sel.dataset.si].pos=sel.value; await updateDoc(docRef('newsIssues',iss.id),{slots:s}); });
+  root.querySelectorAll('.nsUp').forEach(b=>b.onclick=async()=>{ const s=slotArr(); const i=+b.dataset.si; const t=s[i].articleId; s[i].articleId=s[i-1].articleId; s[i-1].articleId=t; await updateDoc(docRef('newsIssues',iss.id),{slots:s}); });
+  g('nPrint').onclick=()=>newsPrint(iss);
+  g('naNew').onclick=()=>openNewsEditor(null);
+  root.querySelectorAll('[data-aedit]').forEach(b=>b.onclick=()=>openNewsEditor(newsArts.find(a=>a.id===b.dataset.aedit)));
+  root.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{ const a=newsArts.find(x=>x.id===b.dataset.adel); if(!a||!confirm(`'${a.title||'제목 없음'}' 기사를 지울까요? 사진도 함께 지워져요.`)) return;
+    for(const p of (a.photoIds||[])) try{ await deleteDoc(docRef('newsPhotos',p)); }catch(e){}
+    await deleteDoc(docRef('newsArticles',a.id));
+    const s=slotArr(); if(s.some(x=>x.articleId===a.id)){ s.forEach(x=>{ if(x.articleId===a.id) x.articleId=''; }); await updateDoc(docRef('newsIssues',iss.id),{slots:s}); } });
+  g('naFromClass').onclick=()=>newsFromClass(iss);
+  g('niPublish').onclick=async()=>{
+    const pub=!iss.published;
+    if(pub && !confirm('발행할까요? 학생들이 지난 신문에서 볼 수 있고, 기사는 더 받지 않아요.')) return;
+    const used=new Set(slotArr().map(x=>x.articleId).filter(Boolean));
+    let batch=writeBatch(db), n=0;
+    for(const a of newsArts){ const on=pub&&used.has(a.id);
+      batch.update(docRef('newsArticles',a.id),{pub:on}); n++;
+      for(const p of (a.photoIds||[])){ batch.update(docRef('newsPhotos',p),{pub:on}); n++; }
+      if(n>400){ await batch.commit(); batch=writeBatch(db); n=0; } }
+    batch.update(docRef('newsIssues',iss.id),{published:pub, open:pub?false:iss.open});
+    await batch.commit();
+    toast(pub?'발행했어요 📢':'발행을 취소했어요');
+  };
+}
+async function newsFromClass(iss){
+  const corners=(iss.corners||[]).map(c=>({...c}));
+  const cornerFor=name=>{ let c=corners.find(x=>x.name===name); if(!c){ c={id:newsCid(),name,hidden:false}; corners.push(c); } return c.id; };
+  let made=0;
+  const sh=allShowers.filter(s=>!s.archived)[0];
+  if(sh){
+    try{ const s=await getDocs(query(col('showerNotes'),where('showerId','==',sh.id)));
+      const ts=s.docs.map(d=>d.data()).filter(n=>!n.hidden && n.text && n.text.length<=60).map(n=>n.text);
+      for(let i=ts.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ts[i],ts[j]]=[ts[j],ts[i]]; }
+      if(ts.length){ await addDoc(col('newsArticles'),{issueId:iss.id,corner:cornerFor('이달의 칭찬샤워'),title:(sh.title||'칭찬샤워')+'에서 나온 말',body:ts.slice(0,4).map(t=>`"${t}"`).join('  ·  '),caption:'',photoIds:[],authorNo:'T',authorName:'선생님',byTeacher:true,anon:false,pub:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}); made++; }
+    }catch(e){}
+  }
+  const md=moodList().slice(-1)[0];
+  if(md){
+    try{ const s=await getDocs(query(col('moodAnswers'),where('sessionId','==',md.id))); const an=s.docs.map(d=>d.data());
+      if(an.length){
+        const ch=(md.choices||[]).map(()=>0), wd={}; an.forEach(a=>{ if(a.choice>=0&&a.choice<ch.length) ch[a.choice]++; const w=String(a.word||'').trim(); if(w&&!(md.hiddenWords||[]).includes(w)) wd[w]=(wd[w]||0)+1; });
+        const top=Object.entries(wd).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+        const best=ch.length?ch.indexOf(Math.max(...ch)):-1;
+        const body=`${an.length}명이 답했어요.`+(ch.length?' '+(md.choices||[]).map((c,i)=>`${c} ${ch[i]}명`).join(', ')+'.':'')+(top.length?` 많이 나온 말은 ${top.map(w=>`"${w}"`).join(', ')}이에요.`:'');
+        await addDoc(col('newsArticles'),{issueId:iss.id,corner:cornerFor('우리 반 기분 날씨'),title:`${md.q} ${best>=0?'— '+moodSplit(md.choices[best]).l:''}`.trim(),body,caption:'',photoIds:[],authorNo:'T',authorName:'선생님',byTeacher:true,anon:false,pub:false,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}); made++;
+      }
+    }catch(e){}
+  }
+  if(corners.length!==(iss.corners||[]).length) await updateDoc(docRef('newsIssues',iss.id),{corners});
+  toast(made?`${made}개를 기사로 만들었어요. 지면 칸에 넣어 보세요`:'가져올 칭찬샤워·기분 결과가 없어요');
+}
+
+/* ---------- 기사 편집 창 (학생·선생님 공용) ---------- */
+function openNewsEditor(a){
+  const iss=newsCur(); if(!iss) return;
+  const corners=(iss.corners||[]).filter(c=>!c.hidden || (a&&a.corner===c.id));
+  newsEdit={id:a?a.id:null, corner:a?a.corner:(corners[0]||{}).id, photoIds:[...((a&&a.photoIds)||[])], newPhotos:[], removed:[]};
+  const body=document.getElementById('newsEditBody');
+  body.innerHTML=`<div style="font-size:13px;color:var(--muted);font-weight:700">${esc(iss.name)} 제${esc(String(iss.no||1))}호 · ${a?'기사 고치기':'새 기사'}</div>
+    <label class="fld">어느 코너에 낼까요?</label>
+    <div class="sh-chips" id="neCorners">${corners.map(c=>`<button class="sh-chip ${newsEdit.corner===c.id?'on':''}" data-cid="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    <label class="fld">제목</label><input type="text" id="neTitle" maxlength="60" value="${escQ(a?a.title:'')}"/>
+    <label class="fld">기사</label><textarea id="neBody" maxlength="3000" style="min-height:150px">${esc(a?a.body:'')}</textarea>
+    <label class="fld">사진 (3장까지, 자동으로 작게 줄여요${isTeacher?' · Ctrl+V로 붙여 넣기':''})</label>
+    <div id="nePhotos" class="ne-photos"></div>
+    <label class="ne-add"><input type="file" id="neFile" accept="image/*" multiple style="display:none"/>📷 사진 고르기</label>
+    <label class="fld">사진 설명 (선택)</label><input type="text" id="neCap" maxlength="60" value="${escQ(a?a.caption||'':'')}"/>
+    ${isTeacher?'':`<label class="chk"><input type="checkbox" id="neAnon" ${a&&a.anon?'checked':''}/> 신문에 내 이름 빼기</label>`}
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="neCancel" style="--accent:var(--c-news);flex:.5">닫기</button><button class="btn" id="neSave" style="--accent:var(--c-news)">${a?'고치기':'기사 보내기'}</button></div>`;
+  body.querySelectorAll('[data-cid]').forEach(b=>b.onclick=()=>{ newsEdit.corner=b.dataset.cid; body.querySelectorAll('[data-cid]').forEach(x=>x.classList.toggle('on',x===b)); });
+  document.getElementById('neFile').onchange=e=>{ newsAddFiles([...e.target.files]); e.target.value=''; };
+  document.getElementById('neCancel').onclick=closeNewsEditor;
+  document.getElementById('neSave').onclick=saveNewsEditor;
+  renderNewsEditPhotos();
+  document.getElementById('newsEditModal').classList.add('show');
+}
+function closeNewsEditor(){ document.getElementById('newsEditModal').classList.remove('show'); newsEdit=null; }
+async function newsAddFiles(files){
+  if(!newsEdit) return;
+  for(const f of files.filter(f=>/^image\//.test(f.type))){
+    if(newsEdit.photoIds.length+newsEdit.newPhotos.length>=3){ toast('사진은 3장까지예요'); break; }
+    try{ newsEdit.newPhotos.push(await newsShrink(f)); }catch(e){ toast('사진을 읽지 못했어요'); }
+  }
+  renderNewsEditPhotos();
+}
+async function renderNewsEditPhotos(){
+  const box=document.getElementById('nePhotos'); if(!box||!newsEdit) return;
+  const ph=await newsPhotos(newsEdit.photoIds);
+  box.innerHTML=[...newsEdit.photoIds.map(id=>({k:'o:'+id,u:ph[id]})), ...newsEdit.newPhotos.map((u,i)=>({k:'n:'+i,u}))].map(p=>`<div class="ne-ph"><img src="${p.u||''}"/><button data-rm="${p.k}" aria-label="빼기">×</button></div>`).join('')||'<span class="hint" style="margin:0">아직 사진이 없어요.</span>';
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const [t,v]=b.dataset.rm.split(':'); if(t==='o'){ newsEdit.photoIds=newsEdit.photoIds.filter(x=>x!==v); newsEdit.removed.push(v); } else newsEdit.newPhotos.splice(+v,1); renderNewsEditPhotos(); });
+}
+document.addEventListener('paste',e=>{
+  if(!newsEdit || !document.getElementById('newsEditModal').classList.contains('show')) return;
+  const files=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));
+  if(files.length){ e.preventDefault(); newsAddFiles(files); }
+});
+async function saveNewsEditor(){
+  const iss=newsCur(); if(!iss||!newsEdit) return;
+  const title=document.getElementById('neTitle').value.trim(), body=document.getElementById('neBody').value.trim();
+  if(!title && !body && !newsEdit.photoIds.length && !newsEdit.newPhotos.length) return toast('제목이나 기사, 사진을 넣어 주세요');
+  if(!newsEdit.corner) return toast('코너를 골라 주세요');
+  const btn=document.getElementById('neSave'); btn.disabled=true;
+  const owner = isTeacher ? 'T' : studentNo;
+  try{
+    const ids=[...newsEdit.photoIds];
+    for(const u of newsEdit.newPhotos){ const r=await addDoc(col('newsPhotos'),{issueId:iss.id,ownerNo:owner,data:u,pub:false,createdAt:serverTimestamp()}); ids.push(r.id); newsPhotoCache[r.id]=u; }
+    const data={issueId:iss.id,corner:newsEdit.corner,title,body,caption:document.getElementById('neCap').value.trim(),photoIds:ids,updatedAt:serverTimestamp()};
+    if(newsEdit.id){ await updateDoc(docRef('newsArticles',newsEdit.id), isTeacher?data:{...data,anon:document.getElementById('neAnon').checked}); }
+    else await addDoc(col('newsArticles'),{...data, authorNo:owner, authorName:isTeacher?'선생님':(studentName||''), byTeacher:isTeacher, anon:isTeacher?false:document.getElementById('neAnon').checked, pub:false, createdAt:serverTimestamp()});
+    for(const p of newsEdit.removed) try{ await deleteDoc(docRef('newsPhotos',p)); }catch(e){}
+    toast(newsEdit.id?'고쳤어요':'기사를 보냈어요 📰'); closeNewsEditor();
+  }catch(e){ btn.disabled=false; toast('저장하지 못했어요. 기사 받기가 끝났는지 확인해 주세요'); }
+}
+
+/* ---------- 학생 ---------- */
+function studentNewsHTML(){
+  const open=allIssues.filter(x=>x.open && !x.archived && !x.published);
+  const iss=newsCur();
+  let w='';
+  if(open.length){
+    if(!studentUser()) w=`<div class="card"><h2>📰 ${esc(open[0].name)} 기사 쓰기</h2><p class="sub">학번으로 로그인해야 기사를 낼 수 있어요. 보고서 탭과 같은 학번·비밀번호예요.</p><button class="btn" id="nGoLogin" style="background:var(--c-news)">로그인하러 가기</button></div>`;
+    else{
+      const cur = open.find(x=>iss&&x.id===iss.id) || open[0]; if(cur.id!==newsSel){ newsSel=cur.id; }
+      w=`<div class="card" style="border-top:4px solid var(--c-news)"><h2>📰 ${esc(cur.name)} 제${esc(String(cur.no||1))}호</h2>
+        <p class="sub">${cur.due?'기사 마감 '+esc(cur.due)+' · ':''}선생님이 골라서 지면에 실어요. 코너: ${(cur.corners||[]).filter(c=>!c.hidden).map(c=>esc(c.name)).join(', ')}</p>
+        <button class="btn" id="nWrite" style="background:var(--c-news)">✏️ 기사 쓰기</button>
+        ${newsArts.length?`<label class="fld">내가 낸 기사</label>${newsArts.map(a=>`<div class="sh-note"><div class="tx"><div style="font-size:11.5px;color:var(--muted);font-weight:700">${esc(newsCornerName(cur,a.corner))}${(a.photoIds||[]).length?` · 📷 ${(a.photoIds||[]).length}장`:''}</div><b>${esc(a.title||'(제목 없음)')}</b></div><button class="sh-mini" data-aedit="${a.id}">고치기</button><button class="sh-mini" data-adel="${a.id}">지우기</button></div>`).join('')}`:''}
+      </div>`;
+    }
+  }
+  return w+pastNewsHTML();
+}
+function bindStudentNews(){
+  const root=document.getElementById('newsRoot');
+  const g=id=>document.getElementById(id);
+  if(g('nGoLogin')) g('nGoLogin').onclick=()=>{ const t=document.querySelector('.tab[data-k="report"]'); if(t) t.click(); };
+  if(g('nWrite')) g('nWrite').onclick=()=>openNewsEditor(null);
+  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ newsView=b.dataset.view; renderNewsPanel(); });
+  root.querySelectorAll('[data-aedit]').forEach(b=>b.onclick=()=>openNewsEditor(newsArts.find(a=>a.id===b.dataset.aedit)));
+  root.querySelectorAll('[data-adel]').forEach(b=>b.onclick=async()=>{ const a=newsArts.find(x=>x.id===b.dataset.adel); if(!a||!confirm('이 기사를 지울까요?')) return;
+    for(const p of (a.photoIds||[])) try{ await deleteDoc(docRef('newsPhotos',p)); }catch(e){}
+    try{ await deleteDoc(docRef('newsArticles',a.id)); toast('지웠어요'); }catch(e){ toast('지우지 못했어요'); } });
+}
+newsReady=true;
+
 /* ===== 실시간 구독 ===== */
 let unsubs=[];
 function startListeners(){
@@ -3854,6 +4299,10 @@ function startListeners(){
   unsubs.push(onSnapshot(query(col('showers'),orderBy('createdAt','desc')),s=>{
     allShowers = s.docs.map(d=>({id:d.id,...d.data()}));
     renderShower();
+  }, err=>{ }));
+  unsubs.push(onSnapshot(query(col('newsIssues'),orderBy('createdAt','desc')),s=>{
+    allIssues = s.docs.map(d=>({id:d.id,...d.data()}));
+    renderNewsPanel();
   }, err=>{ }));
   unsubs.push(onSnapshot(query(col('reportActivities'),orderBy('order','asc')),s=>{
     allActivities = s.docs.map(d=>({id:d.id,...d.data()}));
@@ -4868,7 +5317,8 @@ const BACKUP_COLS = [
   ['reportActivities','보고서 활동·차시'],['reportSubmissions','보고서 제출물'],
   ['reportRecords','생기부 기록'],['reportStudents','학생 가입 정보'],
   ['showers','칭찬샤워'],['showerNotes','칭찬샤워 글'],['showerTeacher','칭찬샤워 선생님 한마디'],
-  ['moodSessions','오늘의 기분 질문'],['moodAnswers','오늘의 기분 응답'],['moodMeta','오늘의 기분 띄운 질문']
+  ['moodSessions','오늘의 기분 질문'],['moodAnswers','오늘의 기분 응답'],['moodMeta','오늘의 기분 띄운 질문'],
+  ['newsIssues','신문 호'],['newsArticles','신문 기사'],['newsPhotos','신문 사진']
 ];
 function bkEncode(v){
   if(v===null||v===undefined) return v;

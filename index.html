@@ -168,6 +168,12 @@
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .teacher-only{display:none}
   body.is-teacher .teacher-only{display:block}
+  .tab.tab-off{display:none}
+  body.is-teacher .tab.tab-off{display:inline-flex;opacity:.5;border-style:dashed}
+  body.is-teacher .tab.tab-off::after{content:'숨김';font-size:10px;font-weight:800;margin-left:4px;opacity:.8}
+  .tabtoggles{display:flex;flex-wrap:wrap;gap:8px}
+  .tabtoggles label{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;background:#fff}
+  .tabtoggles label.off{color:var(--muted);background:#f3f4f6;text-decoration:line-through}
   .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
   hr.soft{border:none;border-top:1px solid var(--line);margin:16px 0}
   a:focus-visible,button:focus-visible,.tab:focus-visible,.mode-btn:focus-visible,.classpill:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
@@ -414,6 +420,12 @@
     </div>
 
    </div>
+
+    <div class="card teacher-only" id="tabsCard">
+      <h2>탭 보이기</h2>
+      <p class="sub">끈 탭은 학생 화면에서 사라져요. 내용은 지워지지 않고 백업에도 남아요. 선생님 화면에는 흐리게 보여서 지난 내용을 계속 열어 볼 수 있어요.</p>
+      <div class="tabtoggles" id="tabToggles"></div>
+    </div>
 
     <div class="card teacher-only" id="backupCard">
       <h2>학급 백업</h2>
@@ -2968,6 +2980,7 @@ function applyMode(){
   if(shReady){ shNotesFor=null; renderShower(true); }
   if(moodReady){ moodAnsFor=null; renderMoodPanel(true); }
   if(newsReady){ newsArtsFor=null; renderNewsPanel(); }
+  applyHiddenTabs();
 }
 document.getElementById('modeBtn').onclick=()=>{
   if(isTeacher){ if(auth) signOut(auth); }
@@ -4272,6 +4285,21 @@ function bindStudentNews(){
 }
 newsReady=true;
 
+/* ===== 탭 보이기 (교사가 끈 탭은 학생 화면에서 숨김, 설정은 links/tabs) ===== */
+var hiddenTabs;
+function applyHiddenTabs(){
+  if(!Array.isArray(hiddenTabs)) hiddenTabs=[];
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('tab-off', t.dataset.k!=='board' && hiddenTabs.includes(t.dataset.k)));
+  const act=document.querySelector('.tab.active');
+  if(!isTeacher && act && act.classList.contains('tab-off')) document.querySelector('.tab[data-k="board"]').click();
+  const box=document.getElementById('tabToggles'); if(!box) return;
+  box.innerHTML=[...document.querySelectorAll('.tab')].filter(t=>t.dataset.k!=='board').map(t=>{ const on=!hiddenTabs.includes(t.dataset.k); return `<label class="${on?'':'off'}"><input type="checkbox" data-tk="${t.dataset.k}" ${on?'checked':''}/>${esc(t.textContent.trim())}</label>`; }).join('');
+  box.querySelectorAll('[data-tk]').forEach(c=>c.onchange=async()=>{
+    const k=c.dataset.tk; const next=c.checked? hiddenTabs.filter(x=>x!==k) : [...new Set([...hiddenTabs,k])];
+    try{ await setDoc(docRef('links','tabs'),{hidden:next}); toast(c.checked?'학생 화면에 보여요':'학생 화면에서 숨겼어요'); }catch(e){ toast('저장하지 못했어요'); c.checked=!c.checked; }
+  });
+}
+
 /* ===== 실시간 구독 ===== */
 let unsubs=[];
 function startListeners(){
@@ -4284,6 +4312,7 @@ function startListeners(){
   }));
   unsubs.push(onSnapshot(docRef('account','info'),s=> renderAccount(s.exists()?s.data():null) ));
   unsubs.push(onSnapshot(docRef('links','grade'),s=> renderGrade(s.exists()?s.data():null) ));
+  unsubs.push(onSnapshot(docRef('links','tabs'),s=>{ hiddenTabs=(s.exists()&&s.data().hidden)||[]; applyHiddenTabs(); }, err=>{}));
   unsubs.push(onSnapshot(query(col('events'),orderBy('date','asc')),s=>{
     renderDday(s.docs.map(d=>({id:d.id,...d.data()})));
   }));

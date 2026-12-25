@@ -4502,9 +4502,9 @@ function gStudentHTML(){
       <p class="hint" style="margin-top:10px">이미 가입했나요? <a href="#" id="gToLogin" style="color:var(--c-grade)">로그인하기</a></p></div>`;
     return `<div class="card">
       <h2>내 성적 보기</h2>
-      <p class="sub">게시판 학번과 비밀번호로 로그인하세요. 내 성적은 나와 선생님만 볼 수 있어요.</p>
+      <p class="sub">먼저 <b>게시판 가입 때 내가 정한 비밀번호</b>로 로그인하세요. 선생님이 준 확인 코드는 로그인한 다음 화면에서 넣어요.</p>
       <label class="fld">학번</label><input type="text" id="gNo" placeholder="예: 20301" inputmode="numeric" />
-      <label class="fld">비밀번호</label><input type="password" id="gPw" placeholder="비밀번호" />
+      <label class="fld">비밀번호 (확인 코드 아님)</label><input type="password" id="gPw" placeholder="게시판 비밀번호" />
       <div style="height:12px"></div>
       <button class="btn" id="gLogin" style="background:var(--c-grade)">로그인</button>
       <p class="hint" style="margin-top:10px">처음이신가요? <a href="#" id="gToSignup" style="color:var(--c-grade)">비밀번호 정하고 가입</a></p></div>`;
@@ -4645,7 +4645,7 @@ async function gMakeCode(no, name){
 function gPrintCodes(){
   const ro=gRoster().filter(r=>gradeCodes[r.no]);
   if(!ro.length) return toast('먼저 코드를 만드세요');
-  const slip=r=>`<div class="slip"><div class="t">${esc(classId?classId+'반 ':'')}성적 확인 코드</div><div class="who">${esc(r.no)} ${esc(r.name)}</div><div class="cd">${esc(gradeCodes[r.no].code)}</div><div class="how">게시판 → 성적 탭 → 로그인 → 처음 한 번 이 코드 입력<br>다른 사람에게 보여 주지 마세요.</div></div>`;
+  const slip=r=>`<div class="slip"><div class="t">${esc(classId?classId+'반 ':'')}성적 확인 코드</div><div class="who">${esc(r.no)} ${esc(r.name)}</div><div class="cd">${esc(gradeCodes[r.no].code)}</div><div class="how">① 게시판 → 성적 탭 → 내 비밀번호로 로그인(처음이면 가입)<br>② 다음 화면에 이 코드를 한 번 입력 · 남에게 보여 주지 마세요.</div></div>`;
   const inner=`<style>.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.slip{border:1px dashed #999;padding:12px 10px;text-align:center;page-break-inside:avoid}.slip .t{font-size:11px;color:#666}.slip .who{font-size:14px;font-weight:800;margin-top:2px}.slip .cd{font:800 24px/1.3 Consolas,monospace;letter-spacing:.25em;margin:6px 0}.slip .how{font-size:10px;color:#555;line-height:1.4}</style>
     <div class="page"><div class="grid">${ro.map(slip).join('')}</div></div>`;
   printHtml(`성적확인코드_${classId||''}`, inner);

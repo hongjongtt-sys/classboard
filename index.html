@@ -367,6 +367,9 @@
   table.gr-t td.cd{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.08em}
   .gr-ok{color:#1f7a45;font-weight:800}.gr-no{color:var(--muted)}
   .gr-warn{background:#fff6e5;border:1px solid #f3d9a4;color:#7a5410;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0}
+  .gr-drop{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px dashed color-mix(in srgb,var(--c-grade) 40%,transparent);border-radius:14px;padding:22px 12px;background:#f7fbfc;cursor:pointer;text-align:center;transition:background .15s var(--ease),border-color .15s var(--ease)}
+  .gr-drop b{font-size:15px;color:var(--c-grade)} .gr-drop span{font-size:12.5px;color:var(--muted)}
+  .gr-drop:hover,.gr-drop.over{background:color-mix(in srgb,var(--c-grade) 9%,#fff);border-color:var(--c-grade)}
   .gr-preview{border:2px dashed color-mix(in srgb,var(--c-grade) 35%,transparent);border-radius:14px;padding:4px 12px 8px;margin-top:12px;background:#fbfdfe}
 </style>
 </head>
@@ -4542,7 +4545,7 @@ function gTeacherHTML(){
   h+=`<div class="card">
     <h2>성적 올리기</h2>
     <p class="sub">구글 시트에서 <b>파일 → 다운로드 → Microsoft Excel(.xlsx)</b>로 내려받아 그대로 올리세요. 탭마다 시험 하나, 첫 줄은 칸 이름, A열 학번·B열 이름이면 돼요. 같은 학생은 새 파일 내용으로 바뀌어요.</p>
-    <input type="file" id="gFile" accept=".xlsx,.xls" />
+    <label class="gr-drop" id="gDrop"><input type="file" id="gFile" accept=".xlsx,.xls" hidden /><b>📄 엑셀 파일을 여기로 끌어다 놓기</b><span>또는 눌러서 고르기</span></label>
     ${gUp?gUploadHTML():''}
   </div>`;
   const rows=ro.map(r=>{ const c=gradeCodes[r.no]; const ok=gClaimed(r.no);
@@ -4672,6 +4675,11 @@ function bindGradeEvents(){
   if(g('gOpenOn')) g('gOpenOn').onclick=async()=>{ try{ await setDoc(docRef('links','gradeCfg'),{open:true},{merge:true}); toast('학생에게 열었어요'); }catch(e){ toast('저장하지 못했어요'); } };
   if(g('gOpenOff')) g('gOpenOff').onclick=async()=>{ try{ await setDoc(docRef('links','gradeCfg'),{open:false},{merge:true}); toast('닫았어요'); }catch(e){ toast('저장하지 못했어요'); } };
   if(g('gFile')) g('gFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) gReadFile(f); };
+  if(g('gDrop')){ const dz=g('gDrop');
+    dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.classList.add('over'); });
+    dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+    dz.addEventListener('drop',e=>{ e.preventDefault(); dz.classList.remove('over'); const f=e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(!f) return; if(!/\.xlsx?$/i.test(f.name)) return toast('엑셀(.xlsx) 파일만 올릴 수 있어요'); gReadFile(f); }); }
   document.querySelectorAll('[data-gpick]').forEach(c=>c.onchange=()=>{ gUp.sheets[+c.dataset.gpick].pick=c.checked; renderGradePanel(); });
   if(g('gPrevSel')) g('gPrevSel').onchange=e=>{ gPreviewNo=e.target.value; renderGradePanel(); };
   if(g('gUpload')) g('gUpload').onclick=gDoUpload;

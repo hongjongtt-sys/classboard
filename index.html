@@ -3051,6 +3051,7 @@ document.getElementById('classSave').onclick=()=>{
   if(!v){toast('학급 코드를 입력하세요');return;}
   classId=v; localStorage.setItem('classId',v);
   document.getElementById('classModal').classList.remove('show');
+  if(auth && auth.currentUser && auth.currentUser.email!==TEACHER_EMAIL && !acctFitsClass(auth.currentUser.email)){ studentNo=''; studentName=''; signOut(auth).catch(()=>{}); }
   refreshClassLabel(); startListeners();
   toast(classTitle(v)+' 입장');
 };
@@ -4835,13 +4836,19 @@ function startListeners(){
    ========================================================= */
 function genId(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
-/* ---------- 학생 인증 (학번 = 가짜 이메일) ---------- */
+/* ---------- 학생 인증 (학번 = 가짜 이메일) ----------
+   학년도 코드 학급(2027-2-3)은 '2027-학번@classboard.local', 예전 코드(2-3)는 '학번@classboard.local'
+   → 해마다 같은 학번을 받은 새 학생과 계정이 겹치지 않아요 */
+function classYear(id){ const m=/^(\d{4})-/.exec(id||''); return m?m[1]:''; }
+function studentEmail(no){ const y=classYear(classId); return `${y?y+'-':''}${no}@classboard.local`; }
+function emailToNo(email){ const id=String(email||'').split('@')[0]; const y=classYear(classId); return (y && id.startsWith(y+'-'))? id.slice(y.length+1) : id; }
+function acctFitsClass(email){ const no=emailToNo(email); return !!no && !/^\d{4}-/.test(no) && String(email||'')===studentEmail(no); }
 async function studentLogin(no, pw){
   if(!auth) return toast('연결 중이에요. 잠시 후 다시 시도하세요');
   if(!classId) return toast('학급 코드를 먼저 입력하세요');
   if(!no || !pw) return toast('학번과 비밀번호를 입력하세요');
   try{
-    await signInWithEmailAndPassword(auth, `${no}@classboard.local`, pw);
+    await signInWithEmailAndPassword(auth, studentEmail(no), pw);
   }catch(e){
     toast('로그인 실패 — 학번/비밀번호 확인 (처음이면 가입)');
   }
@@ -4852,7 +4859,7 @@ async function studentSignup(no, name, pw){
   if(!no || !name || !pw) return toast('학번·이름·비밀번호를 모두 입력하세요');
   if(pw.length < 6) return toast('비밀번호는 6자 이상이어야 해요');
   try{
-    await createUserWithEmailAndPassword(auth, `${no}@classboard.local`, pw);
+    await createUserWithEmailAndPassword(auth, studentEmail(no), pw);
     studentName = name;
     if(auth.currentUser){
       try{ await setDoc(docRef('reportStudents', auth.currentUser.uid), {studentNo:no, name, updatedAt:serverTimestamp()}, {merge:true}); }catch(e){}
@@ -5964,8 +5971,10 @@ async function loadFirebase(){
     onAuthStateChanged(auth, async (user)=>{
       isTeacher = !!user && user.email === TEACHER_EMAIL;
       if(user && !isTeacher){
-        // 학생 로그인: 이메일 앞부분이 학번
-        studentNo = (user.email||'').split('@')[0];
+        // 다른 학년도 학급 계정이면 이 학급에선 로그아웃 (다시 로그인/가입)
+        if(classId && !acctFitsClass(user.email)){ try{ await signOut(auth); }catch(e){} toast('이 학급에서는 다시 로그인하거나 가입해 주세요'); return; }
+        // 학생 로그인: 이메일 앞부분이 학번 (학년도 학급은 '연도-' 뺀 나머지)
+        studentNo = emailToNo(user.email);
         if(classId){
           try{
             const snap = await getDoc(docRef('reportStudents', user.uid));

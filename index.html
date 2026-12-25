@@ -318,6 +318,56 @@
   .ms-foot button{font:inherit;font-size:14px;background:transparent;color:#d5dcea;border:1px solid #44507a;border-radius:9px;padding:8px 14px;cursor:pointer}
   .ms-foot button:hover:not(:disabled){background:rgba(255,255,255,.08)}
   .ms-foot button:disabled{opacity:.35;cursor:default}
+  /* ===== 성적 탭 (2026-12 추가) ===== */
+  :root{--c-grade:#0b7285}
+  .tab[data-k="grade"] .dot{background:var(--c-grade)}
+  .tab.active[data-k="grade"]{background:var(--c-grade)}
+  .tab.active[data-k="grade"] .dot{background:#fff}
+  .gr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .gr-head h2{margin:0}
+  .gr-meta{font-size:12.5px;color:var(--muted);font-weight:700}
+  .gr-chart{margin:10px 0 4px}
+  .gr-chart h3{font-size:14px;font-weight:800;margin:14px 0 2px}
+  .gr-chart svg{width:100%;max-width:560px;height:auto;display:block}
+  @media(min-width:760px){ .gr-charts{display:grid;grid-template-columns:1fr 1fr;gap:0 22px} .gr-charts .gr-chart.wide{grid-column:1/-1} }
+  .gr-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700;color:var(--ink-soft);margin:2px 0 4px}
+  .gr-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  details.gr-sheet{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+  details.gr-sheet summary{cursor:pointer;padding:12px 14px;font-weight:800;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:8px}
+  details.gr-sheet summary::-webkit-details-marker{display:none}
+  details.gr-sheet summary:before{content:'▸';color:var(--c-grade);transition:transform .15s var(--ease)}
+  details.gr-sheet[open] summary:before{transform:rotate(90deg)}
+  details.gr-sheet summary small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+  .gr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:0 12px 12px}
+  .gr-c{background:#f6f9fc;border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+  .gr-c .n{font-size:12px;color:var(--muted);font-weight:700;word-break:keep-all}
+  .gr-c .s{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .gr-c .s small{font-size:11px;color:var(--muted);font-weight:700;margin-left:2px}
+  .gr-c.total{background:color-mix(in srgb,var(--c-grade) 9%,#fff);border-color:color-mix(in srgb,var(--c-grade) 25%,transparent)}
+  .gr-b{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;margin-top:3px;background:#e9edf3;color:#3c4a5e}
+  .gr-b.g1{background:#d3f4de;color:#1f6b3a}.gr-b.g2{background:#d6ebfb;color:#22517e}.gr-b.g3{background:#fbf2c6;color:#75560d}.gr-b.g4{background:#fde2dc;color:#8a3324}
+  .gr-code{font:800 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;text-transform:uppercase;text-align:center}
+  .gr-state{text-align:center;padding:26px 8px;color:var(--ink-soft)}
+  .gr-state b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
+  .gr-state .big{font-size:40px;display:block;margin-bottom:6px}
+  .gr-sw{display:flex;gap:6px}
+  .gr-sw button{flex:1;border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:800;font-size:14px;color:var(--ink-soft);cursor:pointer}
+  .gr-sw button.on{background:var(--c-grade);color:#fff;border-color:transparent}
+  .gr-sw button.on.off{background:#6b7280}
+  .gr-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .gr-stats span{background:#f1f5f9;border-radius:9px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .gr-stats b{color:var(--ink);font-size:15px}
+  .gr-picks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .gr-picks label{font-size:13px;font-weight:600;border:1px solid var(--line-strong);border-radius:8px;padding:5px 9px;display:flex;gap:5px;align-items:center;cursor:pointer;background:#fff}
+  .gr-picks label.skip{opacity:.55}
+  .gr-picks input{accent-color:var(--c-grade)}
+  table.gr-t{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.gr-t th,table.gr-t td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;white-space:nowrap}
+  table.gr-t th{font-size:12px;color:var(--muted);font-weight:700}
+  table.gr-t td.cd{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.08em}
+  .gr-ok{color:#1f7a45;font-weight:800}.gr-no{color:var(--muted)}
+  .gr-warn{background:#fff6e5;border:1px solid #f3d9a4;color:#7a5410;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0}
+  .gr-preview{border:2px dashed color-mix(in srgb,var(--c-grade) 35%,transparent);border-radius:14px;padding:4px 12px 8px;margin-top:12px;background:#fbfdfe}
 </style>
 </head>
 <body>
@@ -340,6 +390,7 @@
     <button class="tab" data-k="merit"><span class="dot"></span>상벌점</button>
     <button class="tab" data-k="mood"><span class="dot"></span>기분</button>
     <button class="tab" data-k="news"><span class="dot"></span>신문</button>
+    <button class="tab" data-k="grade"><span class="dot"></span>성적</button>
   </nav>
 </header>
 
@@ -429,13 +480,13 @@
 
     <div class="card teacher-only" id="backupCard">
       <h2>학급 백업</h2>
-      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬 벽·칭찬샤워·오늘의 기분·보고서·상벌점 명단과 점수)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
+      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬 벽·칭찬샤워·오늘의 기분·보고서·상벌점 명단과 점수·올린 성적과 확인 코드)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
       <div class="row">
         <button class="btn small" id="bkExport" style="background:var(--c-board)">JSON으로 저장</button>
         <button class="btn small ghost" id="bkOpenBtn">백업 파일 열어 보기</button>
         <input type="file" id="bkFile" accept=".json,application/json" style="display:none" />
       </div>
-      <p class="hint">파일에는 학생 이름과 건의 내용이 들어 있어요. 선생님 컴퓨터에만 보관하세요.</p>
+      <p class="hint">파일에는 학생 이름과 건의 내용, 성적이 들어 있어요. 선생님 컴퓨터에만 보관하세요.</p>
       <div id="bkView"></div>
     </div>
   </section>
@@ -552,6 +603,11 @@
   <!-- ===================== 학급 신문 ===================== -->
   <section class="panel" data-panel="news">
     <div id="newsRoot"></div>
+  </section>
+
+  <!-- ===================== 성적 ===================== -->
+  <section class="panel" data-panel="grade">
+    <div id="gradeRoot"></div>
   </section>
 
 </div>
@@ -2980,6 +3036,7 @@ function applyMode(){
   if(shReady){ shNotesFor=null; renderShower(true); }
   if(moodReady){ moodAnsFor=null; renderMoodPanel(true); }
   if(newsReady){ newsArtsFor=null; renderNewsPanel(); }
+  if(gradeReady){ gMine={state:'idle',for:'',data:null}; renderGradePanel(); }
   applyHiddenTabs();
 }
 document.getElementById('modeBtn').onclick=()=>{
@@ -3008,11 +3065,12 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
   document.querySelector(`[data-panel="${t.dataset.k}"]`).classList.add('active');
-  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news'};
+  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news',grade:'--c-grade'};
   document.documentElement.style.setProperty('--accent',`var(${colors[t.dataset.k]})`);
   if(t.dataset.k==='report') renderReportPanel();
   if(t.dataset.k==='merit') renderMeritPanel();
   if(t.dataset.k==='news') renderNewsPanel();
+  if(t.dataset.k==='grade') renderGradePanel();
 });
 
 document.querySelectorAll('.modal-bg').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show')});
@@ -4285,6 +4343,382 @@ function bindStudentNews(){
 }
 newsReady=true;
 
+/* =========================================================
+   성적 확인 (2026-12 추가)
+   선생님이 구글 시트를 엑셀로 내려받아 올리면 학생별로 grades/{학번}에 저장.
+   학생은 게시판 로그인 + 선생님이 준 확인 코드를 한 번 넣으면 자기 성적만 봄.
+   (규칙: gradeCodes는 교사만, gradeClaims는 코드가 맞을 때만, grades는 본인·교사만)
+   ========================================================= */
+var gradeCfg = {open:false};
+var gradeDocs = [];        // 교사: 학생별 성적 문서
+var gradeCodes = {};       // 교사: 학번 → 확인 코드
+var gradeClaims = {};      // 교사: 학번 → 학생이 넣은 코드
+var gUp = null;            // 교사: 읽어 들인 엑셀 {file, sheets:[{name,headers,rows,pick,skipWhy}], students}
+var gPreviewNo = '';       // 교사: 올리기 전 미리보기 학생
+var gViewNo = '';          // 교사: 올린 성적 보기 학생
+var gMine = {state:'idle', for:'', data:null};
+var gAuthMode = 'login';
+var gradeReady = false;
+const G_SKIP = ['명단','자율활동','진로활동','상담활동','목표대학','선생님께 질문하기'];
+const G_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 헷갈리는 0·O·1·I 뺌
+const G_COLORS = ['#0b7285','#e8590c','#5f3dc4','#2b8a3e','#c2255c','#1971c2','#a67c00','#495057'];
+function gNewCode(){ const a=new Uint32Array(6); crypto.getRandomValues(a); return Array.from(a,x=>G_ALPHA[x%32]).join(''); }
+function gIsMock(name){ return /모고|모의|학력평가|학평/.test(name); }
+function gNoOk(v){ return /^\d{4,6}$/.test(String(v??'').trim()); }
+function gByNo(a,b){ return String(a).localeCompare(String(b),'ko',{numeric:true}); }
+
+/* 한 시험(탭)의 칸들을 과목 카드로: '등급'·'성취도'·빈 칸 이름은 바로 앞 과목의 등급,
+   '영어(등급)'처럼 괄호 등급은 등급만 있는 과목, 합계·평균·총점은 따로 색 */
+function gCards(headers, values){
+  const cards=[];
+  for(let i=2;i<headers.length;i++){
+    const h=String(headers[i]??'').trim();
+    const v=values[i]; const sv=(v===undefined||v===null)?'':String(v).trim();
+    const gm=h.match(/^(.+?)\s*\((등급|성취도)\)$/);
+    if(gm){ cards.push({name:gm[1].trim(), score:'', grade:sv, gradeOnly:true}); continue; }
+    if(!h || /등급|성취도/.test(h)){
+      const last=cards[cards.length-1];
+      if(last && !last.gradeOnly && !last.total && last.grade==='') last.grade=sv;
+      continue;
+    }
+    cards.push({name:h, score:sv, grade:'', total:/합계|평균|총점/.test(h)});
+  }
+  return cards.filter(c=>c.score!==''||c.grade!=='');
+}
+function gGradeNum(g){ const n=parseInt(String(g).split('/')[0],10); return (n>=1&&n<=9)?n:null; }
+function gAvgScore(sh){
+  const idx=sh.headers.findIndex((h,i)=>i>1 && String(h).includes('평균'));
+  if(idx>1){ const n=Number(sh.values[idx]); if(n>0) return Math.round(n*10)/10; }
+  const ns=gCards(sh.headers,sh.values).filter(c=>!c.total&&!c.gradeOnly).map(c=>Number(c.score)).filter(n=>n>0&&n<=100);
+  return ns.length? Math.round(ns.reduce((a,b)=>a+b,0)/ns.length*10)/10 : null;
+}
+function gAvgGrade(sh){
+  const ns=gCards(sh.headers,sh.values).map(c=>gGradeNum(c.grade)).filter(n=>n!==null);
+  return ns.length? Math.round(ns.reduce((a,b)=>a+b,0)/ns.length*100)/100 : null;
+}
+
+/* 그래프 아래 짧은 이름: '2학년 1학기 중간'→'2-1 중간', '3월 모고'→'3월' */
+function gShort(name){
+  let t=String(name).replace(/성적|\(원점수\)|모의고사|모고|학력평가|학평/g,'').replace(/(\d)\s*학년\s*(\d)\s*학기/g,'$1-$2').replace(/\s+/g,' ').trim();
+  if(!t) t=String(name);
+  return t.length>8? t.slice(0,7)+'…' : t;
+}
+/* 꺾은선 그래프 (SVG, 바깥 라이브러리 없이) */
+function gLine({labels, series, min, max, reverse, step}){
+  const W=440,H=210,L=32,R=28,T=18,B=34;
+  const n=labels.length; if(!n) return '';
+  const x=i=> n===1 ? (L+W-R)/2 : L+(W-L-R)*i/(n-1);
+  const y=v=>{ const t=(v-min)/(max-min); return reverse ? T+(H-T-B)*t : H-B-(H-T-B)*t; };
+  let g='';
+  for(let v=min; v<=max+1e-9; v+=step){ const yy=y(v).toFixed(1);
+    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e5edf5"/><text x="${L-6}" y="${(+yy+4).toFixed(1)}" font-size="11" fill="#8a97a8" text-anchor="end">${v}</text>`; }
+  const every=n>7?2:1;
+  labels.forEach((lb,i)=>{ if(i%every && i!==n-1) return; const short=gShort(lb);
+    g+=`<text x="${x(i).toFixed(1)}" y="${H-B+18}" font-size="11.5" fill="#4a5568" text-anchor="middle">${esc(short)}</text>`; });
+  series.forEach(se=>{
+    let d='', pts='';
+    se.data.forEach((v,i)=>{ if(v===null||v===undefined) return; const X=x(i).toFixed(1), Y=y(v).toFixed(1);
+      d+=(d?'L':'M')+X+' '+Y+' ';
+      pts+=`<circle cx="${X}" cy="${Y}" r="4.5" fill="#fff" stroke="${se.color}" stroke-width="2.5"/>`;
+      if(series.length===1) pts+=`<text x="${X}" y="${(+Y-10).toFixed(1)}" font-size="12" font-weight="800" fill="${se.color}" text-anchor="middle">${v}</text>`; });
+    g+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts}`;
+  });
+  const legend = series.length>1 ? `<div class="gr-legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+  return legend+`<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function gChartsHTML(sheets){
+  let out='';
+  const school=sheets.filter(s=>!gIsMock(s.name));
+  const sc=school.map(s=>({name:s.name,v:gAvgScore(s)})).filter(o=>o.v!==null);
+  if(sc.length){
+    const lo=Math.max(0,Math.floor((Math.min(...sc.map(o=>o.v))-10)/10)*10);
+    out+=`<div class="gr-chart"><h3>정기시험 평균 점수</h3>${gLine({labels:sc.map(o=>o.name),series:[{name:'평균',color:G_COLORS[0],data:sc.map(o=>o.v)}],min:lo,max:100,step:lo>=60?10:20})}</div>`;
+  }
+  const gr=school.map(s=>({name:s.name,v:gAvgGrade(s)})).filter(o=>o.v!==null);
+  if(gr.length){
+    out+=`<div class="gr-chart"><h3>내신 평균 등급 <span class="hint" style="font-weight:600">· 위로 갈수록 좋아요</span></h3>${gLine({labels:gr.map(o=>o.name),series:[{name:'평균 등급',color:G_COLORS[1],data:gr.map(o=>o.v)}],min:1,max:9,step:1,reverse:true})}</div>`;
+  }
+  const mock=sheets.filter(s=>gIsMock(s.name));
+  if(mock.length){
+    const subj=[]; const per=mock.map(s=>{ const m={}; gCards(s.headers,s.values).forEach(c=>{ const g=gGradeNum(c.grade); if(g!==null){ m[c.name]=g; if(!subj.includes(c.name)) subj.push(c.name); } }); return m; });
+    if(subj.length){
+      const series=subj.slice(0,8).map((nm,i)=>({name:nm,color:G_COLORS[i%G_COLORS.length],data:per.map(m=>m[nm]??null)}));
+      out+=`<div class="gr-chart wide"><h3>모의고사 과목별 등급 <span class="hint" style="font-weight:600">· 위로 갈수록 좋아요</span></h3>${gLine({labels:mock.map(s=>s.name),series,min:1,max:9,step:1,reverse:true})}</div>`;
+    }
+  }
+  return out;
+}
+function gSheetHTML(sh, open){
+  const cards=gCards(sh.headers, sh.values);
+  const mock=gIsMock(sh.name);
+  const body=cards.map(c=>{
+    const gn=gGradeNum(c.grade);
+    const badge=c.grade!==''? `<span class="gr-b ${gn?('g'+Math.min(gn,4)):''}">${esc(c.grade)}${gn&&!/등급/.test(c.grade)?'등급':''}</span>` : '';
+    const score=c.gradeOnly? '' : `<div class="s">${esc(c.score||'-')}${mock&&c.score&&!c.total?'<small>표준</small>':''}</div>`;
+    return `<div class="gr-c ${c.total?'total':''}"><div class="n">${esc(c.name)}</div>${score}${badge}</div>`;
+  }).join('');
+  const avg=gAvgScore(sh);
+  return `<details class="gr-sheet" ${open?'open':''}><summary>${esc(sh.name)}${avg!==null&&!mock?`<small>평균 ${avg}</small>`:''}</summary>
+    <div class="gr-grid">${body||'<div class="hint">점수가 없어요.</div>'}</div></details>`;
+}
+/* 학생 한 명 성적 화면 (학생 본인·선생님 미리보기 공통) */
+function gStudentBody(data){
+  const sheets=(data.sheets||[]).filter(s=>s&&Array.isArray(s.headers)&&Array.isArray(s.values));
+  if(!sheets.length) return `<div class="gr-state"><span class="big">📭</span><b>올라온 성적이 없어요</b></div>`;
+  const charts=gChartsHTML(sheets);
+  const list=sheets.slice().reverse().map((s,i)=>gSheetHTML(s,i===0)).join('');
+  return `${charts?`<div class="card"><h2>성적 흐름</h2><div class="gr-charts">${charts}</div></div>`:''}
+    <div class="card"><h2>시험별 성적</h2><p class="sub">최근 시험이 맨 위에 있어요. 눌러서 펼쳐 보세요.</p>${list}</div>`;
+}
+
+/* ---------- 학생 화면 ---------- */
+async function gLoadMine(){
+  const u=studentUser(); if(!u||!studentNo||!db) return;
+  const forNo=studentNo;
+  gMine={state:'loading',for:forNo,data:null}; renderGradePanel();
+  try{
+    const s=await getDoc(docRef('grades',forNo));
+    if(studentNo!==forNo) return;
+    gMine = s.exists()? {state:'ok',for:forNo,data:s.data()} : {state:'empty',for:forNo,data:null};
+  }catch(e){
+    gMine={state:(e&&e.code==='permission-denied')?'need-code':'err',for:forNo,data:null};
+  }
+  renderGradePanel();
+}
+function gStudentHTML(){
+  const u=studentUser();
+  if(!u){
+    if(gAuthMode==='signup') return `<div class="card">
+      <h2>처음 참여 (가입)</h2>
+      <p class="sub">학번·이름·비밀번호를 정하세요. 다음부터는 학번과 비밀번호로 로그인합니다.</p>
+      <label class="fld">학번</label><input type="text" id="gNo" placeholder="예: 20301" inputmode="numeric" />
+      <label class="fld">이름</label><input type="text" id="gName" placeholder="이름" />
+      <label class="fld">비밀번호 (6자 이상)</label><input type="password" id="gPw" placeholder="비밀번호" />
+      <div style="height:12px"></div>
+      <button class="btn" id="gSignup" style="background:var(--c-grade)">가입하고 입장</button>
+      <p class="hint" style="margin-top:10px">이미 가입했나요? <a href="#" id="gToLogin" style="color:var(--c-grade)">로그인하기</a></p></div>`;
+    return `<div class="card">
+      <h2>내 성적 보기</h2>
+      <p class="sub">게시판 학번과 비밀번호로 로그인하세요. 내 성적은 나와 선생님만 볼 수 있어요.</p>
+      <label class="fld">학번</label><input type="text" id="gNo" placeholder="예: 20301" inputmode="numeric" />
+      <label class="fld">비밀번호</label><input type="password" id="gPw" placeholder="비밀번호" />
+      <div style="height:12px"></div>
+      <button class="btn" id="gLogin" style="background:var(--c-grade)">로그인</button>
+      <p class="hint" style="margin-top:10px">처음이신가요? <a href="#" id="gToSignup" style="color:var(--c-grade)">비밀번호 정하고 가입</a></p></div>`;
+  }
+  const head=`<div class="card"><div class="gr-head"><h2>내 성적</h2><span class="gr-meta">${esc(studentName||'')} (${esc(studentNo)}) · <a href="#" id="gLogout" style="color:var(--c-grade)">로그아웃</a></span></div>`;
+  if(!gradeCfg.open) return head+`<div class="gr-state"><span class="big">🔒</span><b>지금은 성적 확인 기간이 아니에요</b>선생님이 열어 주시면 여기에서 볼 수 있어요.</div></div>`;
+  if(gMine.for!==studentNo || gMine.state==='idle' || gMine.state==='loading') return head+`<div class="gr-state">불러오는 중…</div></div>`;
+  if(gMine.state==='need-code') return head+`
+    <p class="sub" style="margin-top:8px">처음 한 번만 선생님께 받은 <b>확인 코드</b>를 넣어 주세요. 다른 사람이 내 학번으로 성적을 보지 못하게 하는 장치예요.</p>
+    <input type="text" id="gCode" class="gr-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" />
+    <div style="height:10px"></div>
+    <button class="btn" id="gCodeBtn" style="background:var(--c-grade)">확인</button>
+    <p class="hint">코드는 영어 대문자와 숫자 6자리예요. 잃어버렸으면 선생님께 새 코드를 받으세요.</p></div>`;
+  if(gMine.state==='err') return head+`<div class="gr-state"><b>성적을 불러오지 못했어요</b><button class="btn small ghost" id="gRetry" style="margin-top:8px">다시 시도</button></div></div>`;
+  if(gMine.state==='empty') return head+`<div class="gr-state"><span class="big">📭</span><b>아직 올라온 성적이 없어요</b></div></div>`;
+  const d=gMine.data||{};
+  const when=d.updatedAt&&d.updatedAt.toDate? d.updatedAt.toDate() : null;
+  return head.replace('</span></div>',`</span></div><p class="sub" style="margin:6px 0 0">${when?`${when.getMonth()+1}월 ${when.getDate()}일에 올라온 성적이에요.`:''}</p>`)+`</div>`+gStudentBody(d);
+}
+
+/* ---------- 선생님 화면 ---------- */
+function gRoster(){
+  const m={};
+  gradeDocs.forEach(d=>{ m[d.id]={no:d.id,name:d.name||'',count:(d.sheets||[]).length}; });
+  Object.keys(gradeCodes).forEach(no=>{ if(!m[no]) m[no]={no,name:gradeCodes[no].name||'',count:0}; });
+  return Object.values(m).sort((a,b)=>gByNo(a.no,b.no));
+}
+function gClaimed(no){ return !!(gradeClaims[no] && gradeCodes[no] && gradeClaims[no].code===gradeCodes[no].code); }
+function gTeacherHTML(){
+  const ro=gRoster();
+  const nCode=ro.filter(r=>gradeCodes[r.no]).length, nOk=ro.filter(r=>gClaimed(r.no)).length;
+  let h=`<div class="card">
+    <h2>성적 확인 열기</h2>
+    <p class="sub">열어 둔 동안에만 학생이 자기 성적을 볼 수 있어요. 확인 기간이 끝나면 닫아 두세요.</p>
+    <div class="gr-sw"><button id="gOpenOn" class="${gradeCfg.open?'on':''}">학생에게 열기</button><button id="gOpenOff" class="${!gradeCfg.open?'on off':''}">닫기</button></div>
+    <div class="gr-stats"><span>성적 <b>${gradeDocs.length}</b>명</span><span>확인 코드 <b>${nCode}</b>명</span><span>학생 확인 끝 <b>${nOk}</b>명</span></div>
+  </div>`;
+  h+=`<div class="card">
+    <h2>성적 올리기</h2>
+    <p class="sub">구글 시트에서 <b>파일 → 다운로드 → Microsoft Excel(.xlsx)</b>로 내려받아 그대로 올리세요. 탭마다 시험 하나, 첫 줄은 칸 이름, A열 학번·B열 이름이면 돼요. 같은 학생은 새 파일 내용으로 바뀌어요.</p>
+    <input type="file" id="gFile" accept=".xlsx,.xls" />
+    ${gUp?gUploadHTML():''}
+  </div>`;
+  const rows=ro.map(r=>{ const c=gradeCodes[r.no]; const ok=gClaimed(r.no);
+    return `<tr><td>${esc(r.no)}</td><td>${esc(r.name)}</td><td>${r.count?r.count+'개':'<span class="gr-no">없음</span>'}</td>
+      <td class="cd">${c?esc(c.code):'<span class="gr-no">-</span>'}</td>
+      <td>${ok?'<span class="gr-ok">확인 끝</span>':(c?'<span class="gr-no">아직</span>':'')}</td>
+      <td style="text-align:right"><button class="sh-mini" data-gview="${escQ(r.no)}" ${r.count?'':'disabled'}>보기</button> <button class="sh-mini" data-gnew="${escQ(r.no)}">${c?'새 코드':'코드 만들기'}</button></td></tr>`; }).join('');
+  h+=`<div class="card">
+    <h2>학생별 확인 코드</h2>
+    <p class="sub">학생은 게시판에 로그인한 뒤 이 코드를 처음 한 번만 넣어요. 코드를 잃어버렸거나 남이 알게 됐으면 '새 코드'를 누르세요. 예전 코드는 바로 막혀요.</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn small" id="gMakeAll" style="background:var(--c-grade)">코드 없는 학생 모두 만들기</button><button class="btn small ghost" id="gPrint">코드 쪽지 인쇄</button></div>
+    ${ro.length?`<div class="dtable-wrap"><table class="gr-t"><thead><tr><th>학번</th><th>이름</th><th>시험</th><th>확인 코드</th><th>학생</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">성적을 올리면 학생 목록이 생겨요.</div>'}
+    ${gViewNo?gTeacherViewHTML():''}
+    <hr class="soft"/>
+    <button class="btn small ghost" id="gWipe" style="color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)">올린 성적 모두 지우기</button>
+    <p class="hint">확인 코드와 학생 확인 기록은 남겨 두고 성적만 지워요. 다음 시험 때 다시 올리면 돼요.</p>
+  </div>`;
+  return h;
+}
+function gTeacherViewHTML(){
+  const d=gradeDocs.find(x=>x.id===gViewNo); if(!d) return '';
+  return `<div class="gr-preview"><div class="gr-head" style="margin:10px 0 0"><b>${esc(d.id)} ${esc(d.name||'')} 학생 화면</b><button class="sh-mini" id="gViewClose">닫기</button></div>${gStudentBody(d)}</div>`;
+}
+function gUploadHTML(){
+  const picked=gUp.sheets.filter(s=>s.pick);
+  const studs=gBuildStudents();
+  const nos=Object.keys(studs).sort(gByNo);
+  if(!nos.includes(gPreviewNo)) gPreviewNo=nos[0]||'';
+  const warn=gUp.sheets.filter(s=>s.pwCols).length? `<div class="gr-warn">'비밀번호' 칸은 올리지 않아요. (${gUp.sheets.filter(s=>s.pwCols).map(s=>esc(s.name)).join(', ')})</div>`:'';
+  return `<hr class="soft"/>
+    <div style="font-weight:800">${esc(gUp.file)}</div>
+    <label class="fld">올릴 시험 탭 (학생 화면에 이 순서로 나와요)</label>
+    <div class="gr-picks">${gUp.sheets.map((s,i)=>`<label class="${s.skipWhy?'skip':''}" title="${escQ(s.skipWhy||'')}"><input type="checkbox" data-gpick="${i}" ${s.pick?'checked':''}/>${esc(s.name)}${s.skipWhy?` <span class="hint" style="margin:0">(${esc(s.skipWhy)})</span>`:''}</label>`).join('')}</div>
+    ${warn}
+    <p class="hint">학생 ${nos.length}명 · 시험 ${picked.length}개. 아래에서 학생을 골라 화면이 맞게 나오는지 먼저 확인하세요.</p>
+    ${nos.length?`<select id="gPrevSel" style="margin-top:6px">${nos.map(no=>`<option value="${escQ(no)}" ${no===gPreviewNo?'selected':''}>${esc(no)} ${esc(studs[no].name)}</option>`).join('')}</select>`:''}
+    ${gPreviewNo?`<div class="gr-preview">${gStudentBody(studs[gPreviewNo])}</div>`:''}
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="gReplaceAll" /> 이 파일에 없는 학생의 성적은 지우기</label>
+    <div class="row" style="margin-top:6px"><button class="btn small" id="gUpload" style="background:var(--c-grade)" ${nos.length&&picked.length?'':'disabled'}>학생 ${nos.length}명 성적 올리기</button><button class="btn small ghost" id="gUpCancel">취소</button></div>`;
+}
+function gBuildStudents(){
+  const st={};
+  gUp.sheets.forEach(s=>{
+    if(!s.pick) return;
+    s.rows.forEach(r=>{
+      const no=String(r[0]??'').trim(); if(!gNoOk(no)) return;
+      if(!st[no]) st[no]={no,name:String(r[1]??'').trim(),sheets:[]};
+      if(!st[no].name && r[1]) st[no].name=String(r[1]).trim();
+      st[no].sheets.push({name:s.name, headers:s.headers.map(x=>String(x??'')), values:s.headers.map((_,i)=>String(r[i]??''))});
+    });
+  });
+  return st;
+}
+async function gReadFile(f){
+  let XLSX;
+  try{ XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs'); }
+  catch(e){ toast('엑셀 도구를 불러오지 못했어요'); return; }
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const sheets=wb.SheetNames.map(n=>{
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false});
+      const name=String(n).trim();
+      let headers=(rows[0]||[]).map(x=>String(x??'').trim());
+      let body=rows.slice(1).filter(r=>gNoOk(r[0]));
+      // 비밀번호 칸은 빼고 올림
+      const pwIdx=headers.map((h,i)=>/비밀번호|password/i.test(h)?i:-1).filter(i=>i>=0);
+      if(pwIdx.length){ headers=headers.filter((_,i)=>!pwIdx.includes(i)); body=body.map(r=>r.filter((_,i)=>!pwIdx.includes(i))); }
+      let skipWhy='';
+      if(G_SKIP.includes(name)) skipWhy='성적 탭 아님';
+      else if(!body.length) skipWhy='학번 줄 없음';
+      return {name, headers, rows:body, pick:!skipWhy, skipWhy, pwCols:pwIdx.length>0};
+    });
+    gUp={file:f.name, sheets}; gPreviewNo='';
+    renderGradePanel();
+  }catch(e){ toast('엑셀 파일을 읽지 못했어요'); }
+}
+async function gDoUpload(){
+  const studs=gBuildStudents(); const nos=Object.keys(studs);
+  if(!nos.length) return;
+  const replaceAll=document.getElementById('gReplaceAll')?.checked;
+  const drop=replaceAll? gradeDocs.map(d=>d.id).filter(no=>!studs[no]) : [];
+  if(!confirm(`학생 ${nos.length}명의 성적을 올릴까요?${drop.length?`\n파일에 없는 ${drop.length}명의 성적은 지워져요.`:''}`)) return;
+  const btn=document.getElementById('gUpload'); if(btn){ btn.disabled=true; btn.textContent='올리는 중…'; }
+  try{
+    let batch=writeBatch(db), k=0;
+    const flush=async()=>{ if(k){ await batch.commit(); batch=writeBatch(db); k=0; } };
+    for(const no of nos){ batch.set(docRef('grades',no),{name:studs[no].name, sheets:studs[no].sheets, file:gUp.file, updatedAt:serverTimestamp()}); if(++k>=200) await flush(); }
+    for(const no of drop){ batch.delete(docRef('grades',no)); if(++k>=200) await flush(); }
+    await flush();
+    gUp=null; toast(`${nos.length}명 성적을 올렸어요`);
+  }catch(e){ toast('올리지 못했어요 (규칙을 붙였는지 확인)'); }
+  renderGradePanel();
+}
+async function gMakeCode(no, name){
+  await setDoc(docRef('gradeCodes',no),{code:gNewCode(), name:name||'', at:serverTimestamp()});
+}
+function gPrintCodes(){
+  const ro=gRoster().filter(r=>gradeCodes[r.no]);
+  if(!ro.length) return toast('먼저 코드를 만드세요');
+  const slip=r=>`<div class="slip"><div class="t">${esc(classId?classId+'반 ':'')}성적 확인 코드</div><div class="who">${esc(r.no)} ${esc(r.name)}</div><div class="cd">${esc(gradeCodes[r.no].code)}</div><div class="how">게시판 → 성적 탭 → 로그인 → 처음 한 번 이 코드 입력<br>다른 사람에게 보여 주지 마세요.</div></div>`;
+  const inner=`<style>.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.slip{border:1px dashed #999;padding:12px 10px;text-align:center;page-break-inside:avoid}.slip .t{font-size:11px;color:#666}.slip .who{font-size:14px;font-weight:800;margin-top:2px}.slip .cd{font:800 24px/1.3 Consolas,monospace;letter-spacing:.25em;margin:6px 0}.slip .how{font-size:10px;color:#555;line-height:1.4}</style>
+    <div class="page"><div class="grid">${ro.map(slip).join('')}</div></div>`;
+  printHtml(`성적확인코드_${classId||''}`, inner);
+}
+function bindGradeEvents(){
+  const g=id=>document.getElementById(id);
+  if(g('gLogin')) g('gLogin').onclick=()=> studentLogin(g('gNo').value.trim(), g('gPw').value);
+  if(g('gSignup')) g('gSignup').onclick=()=> studentSignup(g('gNo').value.trim(), g('gName').value.trim(), g('gPw').value);
+  if(g('gToSignup')) g('gToSignup').onclick=e=>{ e.preventDefault(); gAuthMode='signup'; renderGradePanel(); };
+  if(g('gToLogin')) g('gToLogin').onclick=e=>{ e.preventDefault(); gAuthMode='login'; renderGradePanel(); };
+  if(g('gPw')) g('gPw').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); (g('gLogin')||g('gSignup'))?.click(); } });
+  if(g('gLogout')) g('gLogout').onclick=e=>{ e.preventDefault(); studentLogout(); };
+  if(g('gRetry')) g('gRetry').onclick=()=>gLoadMine();
+  if(g('gCode')){
+    g('gCode').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
+    g('gCode').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); g('gCodeBtn').click(); } });
+  }
+  if(g('gCodeBtn')) g('gCodeBtn').onclick=async()=>{
+    const code=(g('gCode').value||'').toUpperCase().trim();
+    if(code.length!==6) return toast('코드 6자리를 넣어 주세요');
+    const u=studentUser(); if(!u) return;
+    g('gCodeBtn').disabled=true;
+    try{ await setDoc(docRef('gradeClaims',studentNo),{uid:u.uid, code, at:serverTimestamp()}); toast('확인됐어요'); gLoadMine(); }
+    catch(e){ toast('코드가 맞지 않아요. 선생님께 확인하세요'); g('gCodeBtn').disabled=false; }
+  };
+  // 선생님
+  if(g('gOpenOn')) g('gOpenOn').onclick=async()=>{ try{ await setDoc(docRef('links','gradeCfg'),{open:true},{merge:true}); toast('학생에게 열었어요'); }catch(e){ toast('저장하지 못했어요'); } };
+  if(g('gOpenOff')) g('gOpenOff').onclick=async()=>{ try{ await setDoc(docRef('links','gradeCfg'),{open:false},{merge:true}); toast('닫았어요'); }catch(e){ toast('저장하지 못했어요'); } };
+  if(g('gFile')) g('gFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) gReadFile(f); };
+  document.querySelectorAll('[data-gpick]').forEach(c=>c.onchange=()=>{ gUp.sheets[+c.dataset.gpick].pick=c.checked; renderGradePanel(); });
+  if(g('gPrevSel')) g('gPrevSel').onchange=e=>{ gPreviewNo=e.target.value; renderGradePanel(); };
+  if(g('gUpload')) g('gUpload').onclick=gDoUpload;
+  if(g('gUpCancel')) g('gUpCancel').onclick=()=>{ gUp=null; renderGradePanel(); };
+  document.querySelectorAll('[data-gview]').forEach(b=>b.onclick=()=>{ gViewNo=(gViewNo===b.dataset.gview)?'':b.dataset.gview; renderGradePanel(); });
+  if(g('gViewClose')) g('gViewClose').onclick=()=>{ gViewNo=''; renderGradePanel(); };
+  document.querySelectorAll('[data-gnew]').forEach(b=>b.onclick=async()=>{
+    const no=b.dataset.gnew; const r=gRoster().find(x=>x.no===no);
+    if(gradeCodes[no] && !confirm(`${no} 학생에게 새 코드를 만들까요? 예전 코드는 막히고 학생이 새 코드를 다시 넣어야 해요.`)) return;
+    try{ await gMakeCode(no, r?r.name:''); toast('코드를 만들었어요'); }catch(e){ toast('만들지 못했어요'); }
+  });
+  if(g('gMakeAll')) g('gMakeAll').onclick=async()=>{
+    const need=gRoster().filter(r=>!gradeCodes[r.no]);
+    if(!need.length) return toast('모든 학생에게 코드가 있어요');
+    try{ let batch=writeBatch(db); need.forEach(r=>batch.set(docRef('gradeCodes',r.no),{code:gNewCode(),name:r.name||'',at:serverTimestamp()})); await batch.commit(); toast(`${need.length}명 코드를 만들었어요`); }
+    catch(e){ toast('만들지 못했어요'); }
+  };
+  if(g('gPrint')) g('gPrint').onclick=gPrintCodes;
+  if(g('gWipe')) g('gWipe').onclick=async()=>{
+    if(!gradeDocs.length) return toast('지울 성적이 없어요');
+    if(!confirm(`올린 성적 ${gradeDocs.length}명분을 모두 지울까요? 되돌릴 수 없어요. (구글 시트 원본은 그대로예요)`)) return;
+    try{ let batch=writeBatch(db); gradeDocs.forEach(d=>batch.delete(docRef('grades',d.id))); await batch.commit(); gViewNo=''; toast('지웠어요'); }
+    catch(e){ toast('지우지 못했어요'); }
+  };
+}
+function renderGradePanel(){
+  const root=document.getElementById('gradeRoot'); if(!root) return;
+  if(!isTeacher && studentUser() && gradeCfg.open && gMine.for!==studentNo && gMine.state!=='loading'){ gLoadMine(); return; }
+  root.innerHTML = isTeacher ? gTeacherHTML() : gStudentHTML();
+  bindGradeEvents();
+}
+function startGradeListeners(){
+  const us=[];
+  us.push(onSnapshot(docRef('links','gradeCfg'),s=>{
+    const was=gradeCfg.open; gradeCfg=s.exists()?{open:!!s.data().open}:{open:false};
+    if(gradeCfg.open && !was) gMine={state:'idle',for:'',data:null};
+    renderGradePanel();
+  }, err=>{}));
+  if(isTeacher){
+    us.push(onSnapshot(col('grades'),s=>{ gradeDocs=s.docs.map(d=>({id:d.id,...d.data()})); renderGradePanel(); }, err=>{}));
+    us.push(onSnapshot(col('gradeCodes'),s=>{ gradeCodes={}; s.docs.forEach(d=>gradeCodes[d.id]=d.data()); renderGradePanel(); }, err=>{}));
+    us.push(onSnapshot(col('gradeClaims'),s=>{ gradeClaims={}; s.docs.forEach(d=>gradeClaims[d.id]=d.data()); renderGradePanel(); }, err=>{}));
+  } else { gradeDocs=[]; gradeCodes={}; gradeClaims={}; }
+  return us;
+}
+gradeReady=true;
+
 /* ===== 탭 보이기 (교사가 끈 탭은 학생 화면에서 숨김, 설정은 links/tabs) ===== */
 var hiddenTabs;
 function applyHiddenTabs(){
@@ -4312,6 +4746,7 @@ function startListeners(){
   }));
   unsubs.push(onSnapshot(docRef('account','info'),s=> renderAccount(s.exists()?s.data():null) ));
   unsubs.push(onSnapshot(docRef('links','grade'),s=> renderGrade(s.exists()?s.data():null) ));
+  unsubs.push(...startGradeListeners());
   unsubs.push(onSnapshot(docRef('links','tabs'),s=>{ hiddenTabs=(s.exists()&&s.data().hidden)||[]; applyHiddenTabs(); }, err=>{}));
   unsubs.push(onSnapshot(query(col('events'),orderBy('date','asc')),s=>{
     renderDday(s.docs.map(d=>({id:d.id,...d.data()})));
@@ -5347,7 +5782,8 @@ const BACKUP_COLS = [
   ['reportRecords','생기부 기록'],['reportStudents','학생 가입 정보'],
   ['showers','칭찬샤워'],['showerNotes','칭찬샤워 글'],['showerTeacher','칭찬샤워 선생님 한마디'],
   ['moodSessions','오늘의 기분 질문'],['moodAnswers','오늘의 기분 응답'],['moodMeta','오늘의 기분 띄운 질문'],
-  ['newsIssues','신문 호'],['newsArticles','신문 기사'],['newsPhotos','신문 사진']
+  ['newsIssues','신문 호'],['newsArticles','신문 기사'],['newsPhotos','신문 사진'],
+  ['grades','성적'],['gradeCodes','성적 확인 코드'],['gradeClaims','성적 학생 확인']
 ];
 function bkEncode(v){
   if(v===null||v===undefined) return v;
@@ -5414,6 +5850,9 @@ function bkText(name,d){
   if(name==='reportActivities') return `${s(d.area)} · ${s(d.title||d.name)}`;
   if(name==='duties') return Object.entries(d).filter(([k,x])=>typeof x==='string'&&x.trim()).map(([k,x])=>`<div style="white-space:pre-wrap">${s(x)}</div>`).join('');
   if(name==='links') return `${s(d.label)} · ${s(d.url)}`;
+  if(name==='grades') return `${s(d.name)} · 시험 ${(d.sheets||[]).length}개`;
+  if(name==='gradeCodes') return `${s(d.name)} · 코드 ${s(d.code)}`;
+  if(name==='gradeClaims') return `학생이 넣은 코드 ${s(d.code)}`;
   if(name==='account') return `${s(d.bank)} ${s(d.number)} ${s(d.holder)} ${s(d.memo)}`;
   const j=JSON.stringify(d); return `<span style="font-size:12px;color:var(--ink-soft)">${esc(j.length>220?j.slice(0,220)+'…':j)}</span>`;
 }

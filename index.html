@@ -72,6 +72,12 @@
   body.is-teacher .set-btn{display:inline-block}
   .set-btn.on{background:#1e2a3a;color:#fff}
   .mode-btn{white-space:nowrap}
+  .cls-sel{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+  .cls-sel label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+  .cls-sel select{padding:10px 8px;border:1px solid var(--line-strong);border-radius:10px;font:inherit;font-size:15px;background:#fff}
+  .cls-raw{margin-top:10px;font-size:13px;color:var(--muted)}
+  .cls-raw summary{cursor:pointer}
+  .cls-raw input{margin-top:8px}
   @media(max-width:520px){ .set-lbl{display:none} .set-btn{padding:8px 12px} }
   @media(max-width:420px){ .head-inner{gap:8px} .classpill{padding:6px 9px} .mode-btn{padding:8px 11px} }
   @media(max-width:520px){ .tm-row{gap:6px;padding:8px 10px} .tm-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .tm-sw{font-size:12px} .tm-long{display:none} }
@@ -609,9 +615,17 @@
 <div class="modal-bg" id="classModal">
   <div class="modal">
     <button class="modal-x" data-close aria-label="닫기">×</button>
-    <h3>학급 코드</h3>
-    <p>예: 2-3 (2학년 3반). 같은 코드를 쓰면 모두 같은 화면을 공유합니다.</p>
-    <input type="text" id="classInput" placeholder="2-3" />
+    <h3>학급 선택</h3>
+    <p>같은 학급을 고르면 모두 같은 화면을 공유해요. 학년도를 고르면 해마다 새 게시판이 되고, 지난해 게시판은 그대로 남아요.</p>
+    <div class="cls-sel">
+      <label>학년도<select id="clsYear"></select></label>
+      <label>학년<select id="clsGrade"></select></label>
+      <label>반<select id="clsRoom"></select></label>
+    </div>
+    <p class="hint" id="clsCode" style="margin:8px 0 0"></p>
+    <details class="cls-raw"><summary>학급 코드 직접 입력</summary>
+      <input type="text" id="classInput" placeholder="예: 2027-2-3" />
+    </details>
     <div style="height:14px"></div>
     <button class="btn" id="classSave">이 학급으로 입장</button>
   </div>
@@ -2999,11 +3013,36 @@ let meritLastUpdated = '';   // 상벌점 마지막 수정일
 /* ---------- 학급 코드 ---------- */
 const params=new URLSearchParams(location.search);
 let classId = params.get('class') || localStorage.getItem('classId') || '';
-function refreshClassLabel(){
-  document.getElementById('classLabel').textContent = classId ? classId+'반' : '학급을 설정하세요';
+function classTitle(id){
+  let m=/^(\d{4})-(\d)-(\d{1,2})$/.exec(id||''); if(m) return `${m[1]}학년도 ${m[2]}학년 ${m[3]}반`;
+  m=/^(\d)-(\d{1,2})$/.exec(id||''); if(m) return `${m[1]}학년 ${m[2]}반`;
+  return id? id+'반' : '';
 }
+function refreshClassLabel(){
+  document.getElementById('classLabel').textContent = classId ? classTitle(classId) : '학급을 설정하세요';
+}
+/* 학년도·학년·반 고르기 → 학급 코드 '2027-2-3' (연도 없음 = 예전 코드 '2-3') */
+function schoolYearNow(){ const d=new Date(); return d.getMonth()<2? d.getFullYear()-1 : d.getFullYear(); }
+function clsPicked(){
+  const y=document.getElementById('clsYear').value, g=document.getElementById('clsGrade').value, r=document.getElementById('clsRoom').value;
+  return y? `${y}-${g}-${r}` : `${g}-${r}`;
+}
+function clsShowCode(){ const c=clsPicked(); document.getElementById('clsCode').textContent=`학급 코드: ${c}`; document.getElementById('classInput').value=c; }
 function openClassModal(){
-  document.getElementById('classInput').value=classId;
+  const Y=document.getElementById('clsYear'), G=document.getElementById('clsGrade'), R=document.getElementById('clsRoom');
+  const sy=schoolYearNow();
+  let m=/^(\d{4})-(\d)-(\d{1,2})$/.exec(classId), m2=/^(\d)-(\d{1,2})$/.exec(classId);
+  const years=new Set([sy-1,sy,sy+1]); if(m) years.add(+m[1]);
+  Y.innerHTML=[...years].sort().map(y=>`<option value="${y}">${y}학년도</option>`).join('')+'<option value="">연도 없음 (예전 코드)</option>';
+  G.innerHTML=[1,2,3].map(g=>`<option value="${g}">${g}학년</option>`).join('');
+  R.innerHTML=Array.from({length:15},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
+  if(m){ Y.value=m[1]; G.value=m[2]; R.value=String(+m[3]); }
+  else if(m2){ Y.value=''; G.value=m2[1]; R.value=String(+m2[2]); }
+  else { Y.value=String(sy); }
+  [Y,G,R].forEach(x=>x.onchange=clsShowCode);
+  clsShowCode();
+  const raw=document.querySelector('.cls-raw');
+  if(classId && !m && !m2){ document.getElementById('classInput').value=classId; raw.open=true; document.getElementById('clsCode').textContent='지금 학급 코드: '+classId; } else raw.open=false;
   document.getElementById('classModal').classList.add('show');
 }
 document.getElementById('classPill').onclick=openClassModal;
@@ -3013,7 +3052,7 @@ document.getElementById('classSave').onclick=()=>{
   classId=v; localStorage.setItem('classId',v);
   document.getElementById('classModal').classList.remove('show');
   refreshClassLabel(); startListeners();
-  toast(v+'반 입장');
+  toast(classTitle(v)+' 입장');
 };
 refreshClassLabel();
 if(!classId) openClassModal();

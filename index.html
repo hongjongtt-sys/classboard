@@ -68,6 +68,13 @@
   }
   .mode-btn:hover{transform:translateY(-1px)}
   .mode-btn.teacher{background:#ffe6a0;color:#5b4a18}
+  .set-btn{display:none;margin-right:-4px}
+  body.is-teacher .set-btn{display:inline-block}
+  .set-btn.on{background:#1e2a3a;color:#fff}
+  .mode-btn{white-space:nowrap}
+  @media(max-width:520px){ .set-lbl{display:none} .set-btn{padding:8px 12px} }
+  @media(max-width:420px){ .head-inner{gap:8px} .classpill{padding:6px 9px} .mode-btn{padding:8px 11px} }
+  @media(max-width:520px){ .tm-row{gap:6px;padding:8px 10px} .tm-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .tm-sw{font-size:12px} .tm-long{display:none} }
   nav.tabs{display:flex;gap:7px;overflow-x:auto;padding:14px 4px 4px;scrollbar-width:none}
   nav.tabs::-webkit-scrollbar{display:none}
   .tab{
@@ -174,6 +181,18 @@
   .tabtoggles{display:flex;flex-wrap:wrap;gap:8px}
   .tabtoggles label{display:flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;background:#fff}
   .tabtoggles label.off{color:var(--muted);background:#f3f4f6;text-decoration:line-through}
+  .tab.tab-gone,body.is-teacher .tab.tab-gone{display:none}
+  #tabToggles{display:block}
+  .tm-fixed,.tm-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line-strong);border-radius:12px;padding:8px 12px;margin:6px 0;background:#fff;font-size:14px}
+  .tm-fixed{background:#f6f9fc;color:var(--ink-soft)}
+  .tm-row b{flex:1;min-width:0}
+  .tm-row.off b{color:var(--muted)}
+  .tm-row.drag{box-shadow:0 10px 24px -8px rgba(30,42,58,.35);border-color:var(--c-board);position:relative;z-index:2}
+  .tm-h{cursor:grab;touch-action:none;user-select:none;font-size:18px;color:var(--muted);padding:2px 4px}
+  .tm-row.drag .tm-h{cursor:grabbing}
+  .tm-sw{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+  .tm-sw input{accent-color:var(--c-board)}
+  .tm-gone{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
   .hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
   hr.soft{border:none;border-top:1px solid var(--line);margin:16px 0}
   a:focus-visible,button:focus-visible,.tab:focus-visible,.mode-btn:focus-visible,.classpill:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
@@ -382,6 +401,7 @@
     </div>
     <div class="head-spacer"></div>
     <span class="classpill" id="classPill">학급 변경</span>
+    <button class="mode-btn set-btn" id="setBtn" title="게시판 설정" aria-label="설정">⚙<span class="set-lbl"> 설정</span></button>
     <button class="mode-btn" id="modeBtn">교사 모드</button>
   </div>
   <nav class="tabs" id="tabs">
@@ -438,21 +458,29 @@
 
    </div>
 
-    <div class="card teacher-only" id="tabsCard">
-      <h2>탭 보이기</h2>
-      <p class="sub">끈 탭은 학생 화면에서 사라져요. 내용은 지워지지 않고 백업에도 남아요. 선생님 화면에는 흐리게 보여서 지난 내용을 계속 열어 볼 수 있어요.</p>
+  </section>
+
+  <!-- ===================== 설정 (교사, 머리글 ⚙ 설정 버튼) ===================== -->
+  <section class="panel" data-panel="settings">
+    <div class="card" style="padding:16px 20px">
+      <h2>게시판 설정</h2>
+      <p class="sub" style="margin:0">학생에게는 보이지 않는 선생님 전용 화면이에요. 위 탭을 누르면 게시판으로 돌아가요. 성적 올리기·확인 코드는 성적 탭에 있어요.</p>
+    </div>
+    <div class="card" id="tabsCard">
+      <h2>탭 관리</h2>
+      <p class="sub">⠿를 끌어서 순서를 바꿔요. '학생에게 보이기'를 끄면 학생 화면에서만 숨고 선생님 화면엔 흐리게 보여요. '빼기'는 선생님 화면에서도 없애요. 어느 쪽이든 내용은 지워지지 않고 백업에도 남아서 언제든 다시 넣을 수 있어요.</p>
       <div class="tabtoggles" id="tabToggles"></div>
     </div>
 
-    <div class="card teacher-only" id="backupCard">
+    <div class="card" id="backupCard">
       <h2>학급 백업</h2>
-      <p class="sub">이 학급 코드의 모든 내용(공지·D-day·계좌·성적 링크·건의·1인1역·칭찬 벽·칭찬샤워·오늘의 기분·보고서·상벌점 명단과 점수·올린 성적과 확인 코드)을 JSON 파일 하나로 저장해요. 학생 비밀번호는 담기지 않아요.</p>
+      <p class="sub">이 학급 코드의 내용을 JSON 파일 하나로 저장해요.<br><b>담기는 것</b> · 공지, D-day, 건의·상담, 1인1역, 칭찬 벽·칭찬샤워, 오늘의 기분, 보고서, 상벌점, 신문, 올린 성적과 확인 코드 (화면에서 뺀 학급비 계좌·옛 성적 링크도 남아 있으면 함께)<br><b>안 담기는 것</b> · 학생 로그인 비밀번호</p>
       <div class="row">
         <button class="btn small" id="bkExport" style="background:var(--c-board)">JSON으로 저장</button>
         <button class="btn small ghost" id="bkOpenBtn">백업 파일 열어 보기</button>
         <input type="file" id="bkFile" accept=".json,application/json" style="display:none" />
       </div>
-      <p class="hint">파일에는 학생 이름과 건의 내용, 성적이 들어 있어요. 선생님 컴퓨터에만 보관하세요.</p>
+      <p class="hint">학생 이름·건의 내용·성적이 들어 있는 파일이에요. 선생님 컴퓨터에만 보관하세요.</p>
       <div id="bkView"></div>
     </div>
   </section>
@@ -3004,6 +3032,7 @@ function applyMode(){
   if(newsReady){ newsArtsFor=null; renderNewsPanel(); }
   if(gradeReady){ gMine={state:'idle',for:'',data:null}; renderGradePanel(); }
   applyHiddenTabs();
+  if(!isTeacher && document.querySelector('[data-panel="settings"]').classList.contains('active')) document.querySelector('.tab[data-k="board"]').click();
 }
 document.getElementById('modeBtn').onclick=()=>{
   if(isTeacher){ if(auth) signOut(auth); }
@@ -3030,6 +3059,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
+  document.getElementById('setBtn').classList.remove('on');
   document.querySelector(`[data-panel="${t.dataset.k}"]`).classList.add('active');
   const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news',grade:'--c-grade'};
   document.documentElement.style.setProperty('--accent',`var(${colors[t.dataset.k]})`);
@@ -3039,6 +3069,17 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   if(t.dataset.k==='grade') renderGradePanel();
 });
 
+/* ---------- 설정 화면 (교사) ---------- */
+function openSettings(){
+  if(!isTeacher) return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelector('[data-panel="settings"]').classList.add('active');
+  document.getElementById('setBtn').classList.add('on');
+  document.documentElement.style.setProperty('--accent','var(--c-board)');
+  window.scrollTo({top:0});
+}
+document.getElementById('setBtn').onclick=openSettings;
 document.querySelectorAll('.modal-bg').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('show')});
 // 학생 상세 팝업: 닫을 때 선택 상태도 비움(재오픈 방지)
 (function(){
@@ -4630,17 +4671,77 @@ function startGradeListeners(){
 gradeReady=true;
 
 /* ===== 탭 보이기 (교사가 끈 탭은 학생 화면에서 숨김, 설정은 links/tabs) ===== */
-var hiddenTabs;
+var hiddenTabs, tabOrder, removedTabs, tabDrag=null;
+var TAB_NAMES;   // 탭 이름 (data-k → 이름)
+function tabNamesInit(){ if(!TAB_NAMES) TAB_NAMES={}; document.querySelectorAll('.tab').forEach(t=>{ if(!TAB_NAMES[t.dataset.k]) TAB_NAMES[t.dataset.k]=t.textContent.trim(); }); }
+function tabKeys(){ return [...document.querySelectorAll('#tabs .tab')].map(t=>t.dataset.k); }
+async function saveTabs(patch, msg){
+  try{ await setDoc(docRef('links','tabs'),{hidden:hiddenTabs, order:tabOrder, removed:removedTabs, ...patch}); if(msg) toast(msg); }
+  catch(e){ toast('저장하지 못했어요'); applyHiddenTabs(); }
+}
 function applyHiddenTabs(){
   if(!Array.isArray(hiddenTabs)) hiddenTabs=[];
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('tab-off', t.dataset.k!=='board' && hiddenTabs.includes(t.dataset.k)));
+  if(!Array.isArray(tabOrder)) tabOrder=[];
+  if(!Array.isArray(removedTabs)) removedTabs=[];
+  tabNamesInit();
+  // 순서: 알림판은 늘 맨 앞, 나머지는 저장된 순서(새로 생긴 탭은 뒤에)
+  const nav=document.getElementById('tabs');
+  const all=tabKeys().filter(k=>k!=='board');
+  const ordered=[...tabOrder.filter(k=>all.includes(k)), ...all.filter(k=>!tabOrder.includes(k))];
+  ordered.forEach(k=>nav.appendChild(nav.querySelector(`.tab[data-k="${k}"]`)));
+  document.querySelectorAll('.tab').forEach(t=>{
+    const k=t.dataset.k;
+    t.classList.toggle('tab-off', k!=='board' && hiddenTabs.includes(k) && !removedTabs.includes(k));
+    t.classList.toggle('tab-gone', k!=='board' && removedTabs.includes(k));
+  });
   const act=document.querySelector('.tab.active');
-  if(!isTeacher && act && act.classList.contains('tab-off')) document.querySelector('.tab[data-k="board"]').click();
+  if(act && (act.classList.contains('tab-gone') || (!isTeacher && act.classList.contains('tab-off')))) document.querySelector('.tab[data-k="board"]').click();
+  renderTabManager(ordered);
+}
+function renderTabManager(ordered){
   const box=document.getElementById('tabToggles'); if(!box) return;
-  box.innerHTML=[...document.querySelectorAll('.tab')].filter(t=>t.dataset.k!=='board').map(t=>{ const on=!hiddenTabs.includes(t.dataset.k); return `<label class="${on?'':'off'}"><input type="checkbox" data-tk="${t.dataset.k}" ${on?'checked':''}/>${esc(t.textContent.trim())}</label>`; }).join('');
-  box.querySelectorAll('[data-tk]').forEach(c=>c.onchange=async()=>{
-    const k=c.dataset.tk; const next=c.checked? hiddenTabs.filter(x=>x!==k) : [...new Set([...hiddenTabs,k])];
-    try{ await setDoc(docRef('links','tabs'),{hidden:next}); toast(c.checked?'학생 화면에 보여요':'학생 화면에서 숨겼어요'); }catch(e){ toast('저장하지 못했어요'); c.checked=!c.checked; }
+  if(tabDrag) return;   // 끄는 중에는 다시 그리지 않음
+  const live=ordered.filter(k=>!removedTabs.includes(k));
+  const gone=ordered.filter(k=>removedTabs.includes(k));
+  box.innerHTML=`<div class="tm-fixed"><span class="tm-h" style="visibility:hidden">⠿</span><b>${esc(TAB_NAMES.board||'알림판')}</b><span class="hint" style="margin:0 0 0 auto">늘 맨 앞</span></div>
+    <div id="tmList">${live.map(k=>{ const on=!hiddenTabs.includes(k);
+      return `<div class="tm-row ${on?'':'off'}" data-k="${k}"><span class="tm-h" title="끌어서 순서 바꾸기">⠿</span><b>${esc(TAB_NAMES[k]||k)}</b>
+        <label class="tm-sw"><input type="checkbox" data-tk="${k}" ${on?'checked':''}/> <span class="tm-long">학생에게 </span>보이기</label>
+        <button class="sh-mini" data-tdel="${k}">빼기</button></div>`; }).join('')}</div>
+    ${gone.length?`<div class="tm-gone"><span class="hint" style="margin:0">뺀 탭 (누르면 다시 넣어요)</span>${gone.map(k=>`<button class="sh-mini" data-tadd="${k}">＋ ${esc(TAB_NAMES[k]||k)}</button>`).join('')}</div>`:''}`;
+  box.querySelectorAll('[data-tk]').forEach(c=>c.onchange=()=>{
+    const k=c.dataset.tk; hiddenTabs=c.checked? hiddenTabs.filter(x=>x!==k) : [...new Set([...hiddenTabs,k])];
+    applyHiddenTabs(); saveTabs({}, c.checked?'학생 화면에 보여요':'학생 화면에서 숨겼어요');
+  });
+  box.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.tdel;
+    if(!confirm(`'${TAB_NAMES[k]||k}' 탭을 탭 줄에서 뺄까요? 선생님 화면에서도 안 보여요. 내용은 지워지지 않아서 '다시 넣기'로 되돌릴 수 있어요.`)) return;
+    removedTabs=[...new Set([...removedTabs,k])]; applyHiddenTabs(); saveTabs({}, '탭을 뺐어요');
+  });
+  box.querySelectorAll('[data-tadd]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.tadd; removedTabs=removedTabs.filter(x=>x!==k); applyHiddenTabs(); saveTabs({}, '탭을 다시 넣었어요');
+  });
+  // 끌어서 순서 바꾸기 (마우스·손가락 모두)
+  box.querySelectorAll('.tm-h').forEach(h=>h.onpointerdown=e=>{
+    const row=h.closest('.tm-row'); if(!row) return;
+    e.preventDefault();
+    tabDrag=row; row.classList.add('drag');
+    const list=document.getElementById('tmList');
+    const move=ev=>{
+      const rows=[...list.querySelectorAll('.tm-row')].filter(r=>r!==row);
+      const after=rows.find(r=>{ const b=r.getBoundingClientRect(); return ev.clientY < b.top+b.height/2; });
+      if(after){ if(row.nextSibling!==after) list.insertBefore(row,after); } else if(list.lastElementChild!==row) list.appendChild(row);
+    };
+    const up=()=>{
+      window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up);
+      row.classList.remove('drag'); tabDrag=null;
+      const liveNow=[...list.querySelectorAll('.tm-row')].map(r=>r.dataset.k);
+      const before=tabOrder.filter(k=>!removedTabs.includes(k)).join(',');
+      tabOrder=[...liveNow, ...removedTabs.filter(k=>!liveNow.includes(k))];
+      applyHiddenTabs();
+      if(liveNow.join(',')!==before) saveTabs({}, '탭 순서를 바꿨어요');
+    };
+    window.addEventListener('pointermove',move); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
   });
 }
 
@@ -4655,7 +4756,7 @@ function startListeners(){
     renderNotices(s.docs.map(d=>({id:d.id,...d.data()})));
   }));
   unsubs.push(...startGradeListeners());
-  unsubs.push(onSnapshot(docRef('links','tabs'),s=>{ hiddenTabs=(s.exists()&&s.data().hidden)||[]; applyHiddenTabs(); }, err=>{}));
+  unsubs.push(onSnapshot(docRef('links','tabs'),s=>{ const d=s.exists()?s.data():{}; hiddenTabs=d.hidden||[]; tabOrder=d.order||[]; removedTabs=d.removed||[]; applyHiddenTabs(); }, err=>{}));
   unsubs.push(onSnapshot(query(col('events'),orderBy('date','asc')),s=>{
     renderDday(s.docs.map(d=>({id:d.id,...d.data()})));
   }));

@@ -640,7 +640,7 @@
       <p class="sub">친구의 고마운 점, 멋진 점을 남겨보세요.</p>
       <div class="row">
         <div><label class="fld">누구에게</label><input type="text" id="pTo" placeholder="칭찬할 친구 이름"/></div>
-        <div><label class="fld">누가 (선택)</label><input type="text" id="pFrom" placeholder="익명도 가능"/></div>
+        <div><label class="fld">누가</label><input type="text" id="pFrom" placeholder="내 이름"/></div>
       </div>
       <label class="fld">내용</label>
       <textarea id="pText" placeholder="예) 어제 준비물 빌려줘서 고마웠어!"></textarea>
@@ -3472,8 +3472,11 @@ document.getElementById('pSubmit').onclick=async()=>{
   if(!db||!classId) return toast('학급 먼저 설정하세요');
   const to=document.getElementById('pTo').value.trim();
   const text=document.getElementById('pText').value.trim();
-  if(!to||!text) return toast('받는 사람과 내용을 적어주세요');
-  await addDoc(col('praises'),{to,from:document.getElementById('pFrom').value.trim()||'익명',text,createdAt:serverTimestamp()});
+  const from=document.getElementById('pFrom').value.trim();
+  if(!to) return toast('누구에게 쓰는지 적어 주세요');
+  if(!from) return toast('누가 쓰는지 내 이름을 적어 주세요');
+  if(!text) return toast('칭찬 내용을 적어 주세요');
+  await addDoc(col('praises'),{to,from,text,createdAt:serverTimestamp()});
   document.getElementById('pTo').value='';document.getElementById('pFrom').value='';document.getElementById('pText').value='';
   toast('칭찬을 붙였어요 🧡');
 };

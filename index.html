@@ -72,6 +72,11 @@
   body.is-teacher .set-btn{display:inline-block}
   .set-btn.on{background:#1e2a3a;color:#fff}
   .mode-btn{white-space:nowrap}
+  .stu-btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+  .stu-btn.on{background:#fff;color:var(--c-board)}
+  body.is-teacher .stu-btn{display:none}
+  body.is-student #modeBtn{display:none}
+  @media(max-width:520px){ .stu-lbl{display:none} }
   .cls-sel{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
   .cls-sel label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
   .cls-sel select{padding:10px 8px;border:1px solid var(--line-strong);border-radius:10px;font:inherit;font-size:15px;background:#fff}
@@ -408,6 +413,7 @@
     <div class="head-spacer"></div>
     <span class="classpill" id="classPill">학급 변경</span>
     <button class="mode-btn set-btn" id="setBtn" title="게시판 설정" aria-label="설정">⚙<span class="set-lbl"> 설정</span></button>
+    <button class="mode-btn stu-btn" id="stuBtn">학생 로그인</button>
     <button class="mode-btn" id="modeBtn">교사 모드</button>
   </div>
   <nav class="tabs" id="tabs">
@@ -633,6 +639,20 @@
     </details>
     <div style="height:14px"></div>
     <button class="btn" id="classSave">이 학급으로 입장</button>
+  </div>
+</div>
+<div class="modal-bg" id="stuModal">
+  <div class="modal">
+    <button class="modal-x" data-close aria-label="닫기">×</button>
+    <h3 id="stTitle">학생 로그인</h3>
+    <p id="stSub">한 번 로그인하면 게시판 모든 탭(보고서·칭찬샤워·신문·성적)에 그대로 적용돼요.</p>
+    <input type="text" id="stNo" placeholder="학번 (예: 20301)" inputmode="numeric" autocomplete="username" />
+    <div id="stNameWrap" style="display:none"><div style="height:10px"></div><input type="text" id="stName" placeholder="이름" maxlength="10" /></div>
+    <div style="height:10px"></div>
+    <input type="password" id="stPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
+    <div style="height:14px"></div>
+    <button class="btn" id="stGo">로그인</button>
+    <p class="hint" style="margin:10px 0 0;text-align:center"><a href="#" id="stSwitch">처음이에요 → 가입하기</a></p>
   </div>
 </div>
 <div class="modal-bg" id="pinModal">
@@ -3069,8 +3089,9 @@ let isTeacher = false;
 function applyMode(){
   document.body.classList.toggle('is-teacher',isTeacher);
   const b=document.getElementById('modeBtn');
-  b.textContent = isTeacher ? '교사 ✓ (로그아웃)' : '교사 로그인';
+  b.innerHTML = isTeacher ? '교사 ✓<span class="stu-lbl"> (로그아웃)</span>' : '교사<span class="stu-lbl"> 로그인</span>';
   b.classList.toggle('teacher',isTeacher);
+  refreshStuBtn();
   if(document.getElementById('reportRoot')) renderReportPanel();
   if(shReady){ shNotesFor=null; renderShower(true); }
   if(moodReady){ moodAnsFor=null; renderMoodPanel(true); }
@@ -4901,6 +4922,34 @@ async function studentSignup(no, name, pw){
 function studentLogout(){
   if(auth && auth.currentUser) signOut(auth);
 }
+/* ---------- 머리글 학생 로그인 버튼 ---------- */
+let stMode='login';
+function refreshStuBtn(){
+  const b=document.getElementById('stuBtn'); if(!b) return;
+  const on=!!studentUser() && !!studentNo;
+  document.body.classList.toggle('is-student', on);
+  b.classList.toggle('on', on);
+  b.innerHTML = on ? `${esc(studentNo)}<span class="stu-lbl"> ${esc(studentName||'')} · 로그아웃</span>` : '학생 로그인';
+  b.title = on ? '눌러서 로그아웃' : '학번으로 로그인';
+}
+function stSetMode(m){
+  stMode=m;
+  document.getElementById('stTitle').textContent = m==='login'?'학생 로그인':'처음 가입하기';
+  document.getElementById('stNameWrap').style.display = m==='login'?'none':'';
+  document.getElementById('stGo').textContent = m==='login'?'로그인':'가입하고 로그인';
+  document.getElementById('stSwitch').textContent = m==='login'?'처음이에요 → 가입하기':'이미 가입했어요 → 로그인';
+}
+document.getElementById('stuBtn').onclick=()=>{
+  if(studentUser() && studentNo){ if(confirm(`${studentNo} ${studentName||''} 로그아웃할까요?`)) studentLogout(); return; }
+  stSetMode('login'); document.getElementById('stPw').value='';
+  document.getElementById('stuModal').classList.add('show'); setTimeout(()=>document.getElementById('stNo').focus(),50);
+};
+document.getElementById('stSwitch').onclick=e=>{ e.preventDefault(); stSetMode(stMode==='login'?'signup':'login'); };
+document.getElementById('stGo').onclick=async()=>{
+  const no=document.getElementById('stNo').value.trim(), pw=document.getElementById('stPw').value, nm=document.getElementById('stName').value.trim();
+  if(stMode==='login') await studentLogin(no,pw); else await studentSignup(no,nm,pw);
+  if(studentUser()){ document.getElementById('stuModal').classList.remove('show'); document.getElementById('stPw').value=''; refreshStuBtn(); toast('로그인했어요'); }
+};
 
 
 /* ---------- 엑셀 일괄 가져오기 ---------- */
@@ -6039,6 +6088,7 @@ function enterToClick(inputIds, btnId){
   });
 }
 enterToClick(['classInput'],'classSave');
+enterToClick(['stNo','stName','stPw'],'stGo');
 enterToClick(['emailInput','pwInput'],'loginBtn');
 enterToClick(['dLabel','dDate','dEnd'],'dAdd');
 

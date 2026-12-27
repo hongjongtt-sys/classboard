@@ -419,6 +419,8 @@
   details.gr-sheet summary:before{content:'▸';color:var(--c-grade);transition:transform .15s var(--ease)}
   details.gr-sheet[open] summary:before{transform:rotate(90deg)}
   details.gr-sheet summary small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+  details.gr-sheet summary .gr-leg{font-size:12px;color:var(--muted);font-weight:700;margin-left:2px}
+  details.gr-sheet summary .gr-leg+small{margin-left:auto}
   .gr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:0 12px 12px}
   .gr-c{background:#f6f9fc;border:1px solid var(--line);border-radius:11px;padding:9px 11px}
   .gr-c .n{font-size:12px;color:var(--muted);font-weight:700;word-break:keep-all}
@@ -4602,12 +4604,15 @@ function gSheetHTML(sh, open){
   const mock=gIsMock(sh.name);
   const body=cards.map(c=>{
     const gn=gGradeNum(c.grade);
-    const badge=c.grade!==''? `<span class="gr-b ${gn?('g'+Math.min(gn,4)):''}">${esc(c.grade)}${gn&&!/등급/.test(c.grade)?'등급':''}</span>` : '';
+    const badge=c.grade!==''? `<span class="gr-b ${gn?('g'+Math.min(gn,4)):''}">${esc(String(c.grade).replace(/\s*등급\s*$/,''))}</span>` : '';
     const score=c.gradeOnly? '' : `<div class="s">${esc(c.score||'-')}${mock&&c.score&&!c.total?'<small>표준</small>':''}</div>`;
     return `<div class="gr-c ${c.total?'total':''}"><div class="n">${esc(c.name)}</div>${score}${badge}</div>`;
   }).join('');
   const avg=gAvgScore(sh);
-  return `<details class="gr-sheet" ${open?'open':''}><summary>${esc(sh.name)}${avg!==null&&!mock?`<small>평균 ${avg}</small>`:''}</summary>
+  /* 배지 칸 이름: '2 / A / 52' → 등급 / 성취도 / 석차 (배지에는 '등급' 글자를 붙이지 않음) */
+  const parts=Math.max(0,...cards.filter(c=>c.grade!=='').map(c=>String(c.grade).split('/').length));
+  const leg=parts>=3?'등급 / 성취도 / 석차':parts===2?'등급 / 성취도':parts===1?'등급':'';
+  return `<details class="gr-sheet" ${open?'open':''}><summary>${esc(sh.name)}${leg?`<span class="gr-leg">· ${leg}</span>`:''}${avg!==null&&!mock?`<small>평균 ${avg}</small>`:''}</summary>
     <div class="gr-grid">${body||'<div class="hint">점수가 없어요.</div>'}</div></details>`;
 }
 /* 학생 한 명 성적 화면 (학생 본인·선생님 미리보기 공통) */

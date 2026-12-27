@@ -4556,16 +4556,17 @@ function gShort(name){
 }
 /* 꺾은선 그래프 (SVG, 바깥 라이브러리 없이) */
 function gLine({labels, series, min, max, reverse, step}){
-  const W=440,H=210,L=32,R=28,T=18,B=34;
   const n=labels.length; if(!n) return '';
-  const x=i=> n===1 ? (L+W-R)/2 : L+(W-L-R)*i/(n-1);
+  const two=n>6;   // 시험이 많으면 x축 이름을 위아래 두 줄로 엇갈리게
+  const W=440,H=two?224:210,L=32,R=28,T=24,B=two?48:34, P=16;   // P: 첫·끝 점을 눈금 글자에서 띄우기
+  const x=i=> n===1 ? (L+W-R)/2 : L+P+(W-L-R-2*P)*i/(n-1);
   const y=v=>{ const t=(v-min)/(max-min); return reverse ? T+(H-T-B)*t : H-B-(H-T-B)*t; };
   let g='';
   for(let v=min; v<=max+1e-9; v+=step){ const yy=y(v).toFixed(1);
     g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e5edf5"/><text x="${L-6}" y="${(+yy+4).toFixed(1)}" font-size="11" fill="#8a97a8" text-anchor="end">${v}</text>`; }
-  const every=n>7?2:1;
-  labels.forEach((lb,i)=>{ if(i%every && i!==n-1) return; const short=gShort(lb);
-    g+=`<text x="${x(i).toFixed(1)}" y="${H-B+18}" font-size="11.5" fill="#4a5568" text-anchor="middle">${esc(short)}</text>`; });
+  labels.forEach((lb,i)=>{ const short=gShort(lb); const low=two && i%2===1; const X=x(i).toFixed(1);
+    if(low) g+=`<line x1="${X}" x2="${X}" y1="${H-B+5}" y2="${H-B+20}" stroke="#d5dde8"/>`;
+    g+=`<text x="${X}" y="${H-B+(low?33:17)}" font-size="11.5" fill="#4a5568" text-anchor="middle">${esc(short)}</text>`; });
   series.forEach(se=>{
     let d='', pts='';
     se.data.forEach((v,i)=>{ if(v===null||v===undefined) return; const X=x(i).toFixed(1), Y=y(v).toFixed(1);

@@ -4271,6 +4271,31 @@ function renderNewsViewer(root){
   })();
 }
 
+/* ---------- 치운 호 (선생님만): 다시 꺼내기 · 완전히 지우기 ---------- */
+function archivedNewsHTML(){
+  if(!isTeacher) return '';
+  const ar=allIssues.filter(x=>x.archived);
+  if(!ar.length) return '';
+  return `<details class="card" id="nArch"><summary style="cursor:pointer;font-weight:800">🗂 치운 호 ${ar.length} <span class="hint" style="margin:0;font-weight:500">목록에서 치운 호예요. 다시 꺼내거나 완전히 지울 수 있어요.</span></summary>
+    ${ar.map(x=>`<div class="sh-note"><div class="tx"><b>${esc(x.name)} 제${esc(String(x.no||1))}호</b><div style="font-size:12px;color:var(--muted)">${esc(x.date||'')}${x.published?' · 발행했던 호':''}</div></div>
+      <button class="sh-mini" data-unarch="${x.id}">다시 꺼내기</button><button class="sh-mini" data-purge="${x.id}" style="color:var(--danger);border-color:var(--danger)">완전히 지우기</button></div>`).join('')}
+  </details>`;
+}
+async function purgeNewsIssue(iss){
+  let arts=[], photos=[];
+  try{ arts=(await getDocs(query(col('newsArticles'),where('issueId','==',iss.id)))).docs; }catch(e){}
+  try{ photos=(await getDocs(query(col('newsPhotos'),where('issueId','==',iss.id)))).docs; }catch(e){}
+  if(!confirm(`'${iss.name} 제${iss.no||1}호'를 완전히 지울까요?\n기사 ${arts.length}개와 사진 ${photos.length}장도 함께 지워지고, 되돌릴 수 없어요.\n(필요하면 먼저 설정 → 학급 백업에서 JSON으로 저장해 두세요)`)) return;
+  try{
+    let bt=writeBatch(db), k=0;
+    const del=async r=>{ bt.delete(r); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } };
+    for(const d of photos) await del(docRef('newsPhotos',d.id));
+    for(const d of arts){ for(const p of (d.data().photoIds||[])) if(!photos.some(x=>x.id===p)) await del(docRef('newsPhotos',p)); await del(docRef('newsArticles',d.id)); }
+    await del(docRef('newsIssues',iss.id));
+    await bt.commit(); toast('완전히 지웠어요');
+  }catch(e){ toast('지우지 못했어요'); }
+}
+
 /* ---------- 선생님 ---------- */
 function teacherNewsHTML(){
   const list=newsList(); const iss=newsCur();
@@ -4286,7 +4311,7 @@ function teacherNewsHTML(){
     <div style="height:12px"></div><button class="btn small" id="nnCreate" style="background:var(--c-news)">만들고 기사 받기 시작</button>`:''}
     ${list.length?`<div class="sh-list" style="margin-top:10px">${list.map(x=>`<button class="sh-pill ${iss&&x.id===iss.id?'on':''}" data-iid="${x.id}" style="${iss&&x.id===iss.id?'background:#eef1f5;border-color:#5b6b7f;color:#334155':''}">${esc(x.name)} 제${esc(String(x.no||1))}호<span class="st ${x.open?'open':''}">${x.published?'발행':x.open?'기사 받는 중':'준비'}</span></button>`).join('')}</div>`:''}
   </div>`;
-  if(!iss) return newCard+pastNewsHTML();
+  if(!iss) return newCard+pastNewsHTML()+archivedNewsHTML();
   const defs=newsSlotDefs(iss.template); const slots=iss.slots||[];
   const cornersVis=(iss.corners||[]);
   const usedIds=slots.map(s=>s&&s.articleId).filter(Boolean);
@@ -4324,7 +4349,7 @@ function teacherNewsHTML(){
     <div id="newsPreview" style="margin-top:10px"></div>
     <hr class="soft"/>
     ${ed?`<p class="hint" style="margin:0">${iss.published?'발행된 신문이에요.':'지면이 다 짜이면 선생님께 발행해 달라고 말해 주세요.'}</p>`:`<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><button class="btn small" id="niPublish" style="background:${iss.published?'var(--muted)':'var(--c-news)'};flex:0 0 auto">${iss.published?'발행 취소':'📢 발행하기'}</button><span class="hint" style="margin:0">${iss.published?'학생들이 지난 신문에서 볼 수 있어요.':'발행하면 학생들이 신문 탭의 지난 신문에서 볼 수 있어요. 기사도 더 받지 않아요.'}</span></div>`}
-  </div>`+pastNewsHTML();
+  </div>`+pastNewsHTML()+archivedNewsHTML();
 }
 function bindTeacherNews(){
   const root=document.getElementById('newsRoot'); const iss=newsCur();
@@ -4332,6 +4357,8 @@ function bindTeacherNews(){
   g('nNewToggle').onclick=()=>{ newsNewOpen=!newsNewOpen; renderNewsPanel(); };
   root.querySelectorAll('[data-iid]').forEach(b=>b.onclick=()=>{ newsSel=b.dataset.iid; renderNewsPanel(); });
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ newsView=b.dataset.view; renderNewsPanel(); });
+  root.querySelectorAll('[data-unarch]').forEach(b=>b.onclick=async()=>{ await updateDoc(docRef('newsIssues',b.dataset.unarch),{archived:false}); newsSel=b.dataset.unarch; toast('다시 꺼냈어요'); });
+  root.querySelectorAll('[data-purge]').forEach(b=>b.onclick=()=>{ const x=allIssues.find(i=>i.id===b.dataset.purge); if(x) purgeNewsIssue(x); });
   if(g('nnCreate')) g('nnCreate').onclick=async()=>{
     const last=allIssues[0];
     const corners = last&&last.corners&&last.corners.length ? last.corners.map(c=>({...c})) : NEWS_CORNERS.map(n=>({id:newsCid(),name:n,hidden:false}));

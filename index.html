@@ -548,6 +548,7 @@
       <h2>자료 용량</h2>
       <p class="sub">공지에 붙인 파일·사진과 자료 탭의 전자책이 차지하는 크기예요. 지우면 그만큼 줄어요.</p>
       <div id="storeBox"></div>
+      <details id="storeAll" style="margin-top:12px"><summary class="btn small" style="display:inline-block;cursor:pointer;background:var(--c-board)">📋 어디서 용량을 쓰는지 보기 (모든 학년도)</summary><div id="storeList" style="margin-top:10px"></div></details>
     </div>
     <div class="card" id="backupCard">
       <h2>학급 백업</h2>
@@ -3061,7 +3062,7 @@ var qrcode = function() {
 </script>
 <script type="module">
 let initializeApp, getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
-    doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp;
+    doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp, collectionGroup;
 let getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged;
 
 const firebaseConfig = {
@@ -4943,8 +4944,9 @@ async function downloadFid(fid,name,mime){
     const url=URL.createObjectURL(new Blob([u],{type:mime||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name||'file'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){ toast('내려받지 못했어요'); }
 }
-async function delFid(fid){
-  try{ const s=await getDocs(query(col('fileChunks'),where('fid','==',fid))); let bt=writeBatch(db),k=0; for(const d of s.docs){ bt.delete(d.ref); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } } bt.delete(docRef('files',fid)); await bt.commit(); }catch(e){}
+async function delFid(fid,cid){
+  const C=n=>collection(db,'classes',cid||classId,n), D=(n,i)=>doc(db,'classes',cid||classId,n,i);
+  try{ const s=await getDocs(query(C('fileChunks'),where('fid','==',fid))); let bt=writeBatch(db),k=0; for(const d of s.docs){ bt.delete(d.ref); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } } bt.delete(D('files',fid)); await bt.commit(); }catch(e){}
   delete fileB64Cache[fid];
 }
 /* ---------- PDF → 전자책 (쪽마다 그림) ---------- */
@@ -4976,10 +4978,11 @@ async function bookPage(bid,i){
   try{ const s=await getDoc(docRef('bookPages',k)); if(s.exists()){ bookPageCache[k]=s.data().data; return bookPageCache[k]; } }catch(e){}
   return '';
 }
-async function delBook(bid){
-  try{ const b=await getDoc(docRef('books',bid)); const d=b.exists()?b.data():{pages:0};
-    let bt=writeBatch(db),k=0; for(let i=0;i<(d.pages||0);i++){ bt.delete(docRef('bookPages',bid+'_'+i)); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } }
-    bt.delete(docRef('books',bid)); await bt.commit(); if(d.fid) await delFid(d.fid); }catch(e){}
+async function delBook(bid,cid){
+  const D=(n,i)=>doc(db,'classes',cid||classId,n,i);
+  try{ const b=await getDoc(D('books',bid)); const d=b.exists()?b.data():{pages:0};
+    let bt=writeBatch(db),k=0; for(let i=0;i<(d.pages||0);i++){ bt.delete(D('bookPages',bid+'_'+i)); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } }
+    bt.delete(D('books',bid)); await bt.commit(); if(d.fid) await delFid(d.fid,cid); }catch(e){}
 }
 /* ---------- 전자책 보기 창 ---------- */
 var bkv=null;
@@ -5064,7 +5067,7 @@ function makePicker(box,pdfDefault){
   };
   return st;
 }
-async function delAttach(photos,atts){ for(const f of photos||[]) await delFid(f); for(const a of atts||[]) a.t==='book'? await delBook(a.bid) : await delFid(a.fid); }
+async function delAttach(photos,atts,cid){ for(const f of photos||[]) await delFid(f,cid); for(const a of atts||[]) a.t==='book'? await delBook(a.bid,cid) : await delFid(a.fid,cid); }
 
 /* ---------- 공지 첨부 ---------- */
 var noticePicker=makePicker(document.getElementById('nAttach'),'file');
@@ -5132,6 +5135,82 @@ async function renderStorageMeter(){
     box.innerHTML=`<div class="store-bar"><i style="width:${Math.max(.5,pct).toFixed(2)}%"></i></div><p class="hint" style="margin:6px 0 0">이 학급: ${fmtSize(tot)} 사용 · 파일 ${f.size}개, 전자책 ${b.size}권 · 무료 용량 1GB(게시판 전체가 함께 써요) 중 약 ${pct<0.1?'0.1% 미만':pct.toFixed(1)+'%'}</p>`;
   }catch(e){ box.innerHTML='<span class="hint">용량을 불러오지 못했어요.</span>'; }
 }
+/* 용량 목록: 모든 학급의 첨부·전자책·신문 사진을 학년도별로 */
+function storeClassName(c){ const m=/^(\d+)-(\d{1,2})$/.exec(c); return m? `${m[1]}학년 ${m[2]}반 · 연도 없는 코드(${c})` : classTitle(c); }
+function storeYearKey(c){ const m=/^(\d{4})-/.exec(c); return m? +m[1] : 0; }
+async function renderStoreList(){
+  const box=document.getElementById('storeList'); if(!box||!db) return;
+  box.innerHTML='<span class="hint">모든 학년도를 살펴보는 중…</span>';
+  const C=(c,n)=>collection(db,'classes',c,n);
+  const by={}; const put=(c)=>by[c]||(by[c]={files:[],books:[],photos:[]});
+  let partial=false;
+  try{
+    const [f,b,p]=await Promise.all(['files','books','newsPhotos'].map(n=>getDocs(collectionGroup(db,n))));
+    const cidOf=d=>{ const sg=d.ref.path.split('/'); return sg[0]==='classes'? sg[1] : null; };
+    f.docs.forEach(d=>{ const c=cidOf(d); if(c) put(c).files.push({id:d.id,...d.data()}); });
+    b.docs.forEach(d=>{ const c=cidOf(d); if(c) put(c).books.push({id:d.id,...d.data()}); });
+    p.docs.forEach(d=>{ const c=cidOf(d); if(c) put(c).photos.push({id:d.id,issueId:d.data().issueId,size:Math.round(String(d.data().data||'').length*.75)}); });
+  }catch(e){
+    partial=true;
+    try{ const [f,b,p]=await Promise.all(['files','books','newsPhotos'].map(n=>getDocs(C(classId,n))));
+      put(classId); f.docs.forEach(d=>by[classId].files.push({id:d.id,...d.data()})); b.docs.forEach(d=>by[classId].books.push({id:d.id,...d.data()}));
+      p.docs.forEach(d=>by[classId].photos.push({id:d.id,issueId:d.data().issueId,size:Math.round(String(d.data().data||'').length*.75)}));
+    }catch(e2){ box.innerHTML='<span class="hint">목록을 불러오지 못했어요.</span>'; return; }
+  }
+  const classes=Object.keys(by).sort((a,c)=>storeYearKey(a)-storeYearKey(c)||a.localeCompare(c));
+  const groups=[]; let grand=0;
+  for(const c of classes){
+    const g=by[c]; let notices=[], items=[], issues=[], tabs={};
+    try{ notices=(await getDocs(C(c,'notices'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+    try{ items=(await getDocs(C(c,'tabItems'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+    try{ issues=(await getDocs(C(c,'newsIssues'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+    try{ const t=await getDoc(doc(db,'classes',c,'links','tabs')); (t.exists()&&t.data().custom||[]).forEach(x=>tabs[x.k]=x.name); }catch(e){}
+    const owner={};   // fid/bid → 글
+    const mk=(kind,x)=>{ const r={kind,id:x.id,x,size:0,book:0,file:0,photo:0}; (x.photos||[]).forEach(f=>owner['f:'+f]=r); (x.atts||[]).forEach(a=>{ if(a.t==='book'){ owner['b:'+a.bid]=r; if(a.fid) owner['f:'+a.fid]=r; } else owner['f:'+a.fid]=r; }); return r; };
+    const posts=[...notices.map(x=>mk('notice',x)), ...items.map(x=>mk('item',x))];
+    const orphans=[];
+    const bookFids=new Set(g.books.map(b=>b.fid).filter(Boolean));
+    g.books.forEach(b=>{ const r=owner['b:'+b.id]; const sz=+b.bytes||0; if(r){ r.size+=sz; r.book++; } else orphans.push({kind:'book',id:b.id,x:b,size:sz,book:1,file:0,photo:0}); });
+    g.files.forEach(f=>{ if(bookFids.has(f.id)) return; const r=owner['f:'+f.id]; const sz=+f.size||0, ph=f.kind==='photo';
+      if(r){ r.size+=sz; ph?r.photo++:r.file++; } else orphans.push({kind:'file',id:f.id,x:f,size:sz,book:0,file:ph?0:1,photo:ph?1:0}); });
+    const news={}; g.photos.forEach(p=>{ const n=news[p.issueId]||(news[p.issueId]={kind:'news',id:p.issueId,x:issues.find(i=>i.id===p.issueId)||{},size:0,book:0,file:0,photo:0}); n.size+=p.size; n.photo++; });
+    const rows=[...posts.filter(r=>r.size>0), ...Object.values(news), ...orphans].sort((a,b)=>b.size-a.size);
+    const tot=rows.reduce((t,r)=>t+r.size,0); grand+=tot;
+    if(rows.length) groups.push({c,rows,tot,tabs});
+  }
+  const pct=Math.min(100,grand/1073741824*100);
+  const when=x=>{ try{ return x.createdAt&&x.createdAt.toDate? x.createdAt.toDate().toLocaleDateString('ko-KR') : (x.date||''); }catch(e){ return ''; } };
+  const what=r=>[r.book?`전자책 ${r.book}`:'', r.file?`파일 ${r.file}`:'', r.photo?`사진 ${r.photo}`:''].filter(Boolean).join(' · ');
+  const label=(r,tabs)=>{ const x=r.x;
+    if(r.kind==='notice') return ['공지', String(x.text||'(글 없음)').replace(/\s+/g,' ').slice(0,40)];
+    if(r.kind==='item') return [tabs[x.tab]||'자료 탭', x.title||'(제목 없음)'];
+    if(r.kind==='news') return ['신문', x.name? `${x.name} 제${x.no||1}호` : '(지운 호의 사진)'];
+    return ['어디에도 안 붙은 '+(r.kind==='book'?'전자책':'파일'), x.name||''];
+  };
+  box.innerHTML=(partial?`<p class="hint" style="color:var(--danger)">지금은 이 학급만 보여요. 모든 학년도를 보려면 Firebase 규칙에 '용량 목록' 줄을 넣어 게시해 주세요.</p>`:'')+
+    `<p class="hint" style="margin:0 0 8px">${partial?'이 학급':'게시판 전체'}: 파일·전자책·신문 사진 ${fmtSize(grand)} · 1GB 중 약 ${pct<0.1?'0.1% 미만':pct.toFixed(1)+'%'} · 오래된 학년도부터, 큰 것부터 보여요.</p>`+
+    (groups.length? groups.map(gr=>`<details class="store-grp" ${gr.c===classId?'open':''} style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px">
+      <summary style="cursor:pointer;font-weight:800">${esc(storeClassName(gr.c))} <span style="font-weight:600;color:var(--muted)">· ${fmtSize(gr.tot)} · ${gr.rows.length}개</span>${gr.c===classId?' <span class="hint" style="margin:0">(지금 학급)</span>':''}</summary>
+      ${gr.rows.map((r,i)=>{ const [w,t]=label(r,gr.tabs); return `<div class="sh-note"><div class="tx"><b>${esc(t)}</b><div style="font-size:12px;color:var(--muted)">${esc([w,what(r),when(r.x)].filter(Boolean).join(' · '))}</div></div>
+        <b style="white-space:nowrap;font-size:13px">${fmtSize(r.size)}</b>${r.kind==='news'?'':`<button class="sh-mini" data-sdel="${escQ(gr.c)}|${i}" style="color:var(--danger);border-color:var(--danger)">지우기</button>`}</div>`; }).join('')}
+      </details>`).join('') : '<div class="hint">올린 파일·전자책·신문 사진이 아직 없어요.</div>')+
+    `<p class="hint">신문 사진은 신문 탭 → 목록에서 치우기 → 🗂 치운 호에서 '완전히 지우기'로 지워요. 지우기 전에 그 학급 코드로 들어가 설정 → 학급 백업을 받아 두면 안심이에요.</p>`;
+  box.querySelectorAll('[data-sdel]').forEach(bt=>bt.onclick=async()=>{
+    const [c,i]=bt.dataset.sdel.split('|'); const gr=groups.find(x=>x.c===c); const r=gr&&gr.rows[+i]; if(!r) return;
+    const [w,t]=label(r,gr.tabs);
+    const msg= r.kind==='notice'? `[${storeClassName(c)}] 공지 '${t}'에 붙인 ${what(r)}를 지울까요?\n공지 글은 남고 첨부만 지워져요. 되돌릴 수 없어요.`
+      : r.kind==='item'? `[${storeClassName(c)}] ${w} '${t}' 글을 지울까요?\n${what(r)}도 함께 지워지고 되돌릴 수 없어요.`
+      : `[${storeClassName(c)}] '${t}'를 지울까요? 되돌릴 수 없어요.`;
+    if(!confirm(msg)) return; bt.disabled=true;
+    try{
+      if(r.kind==='notice'){ await delAttach(r.x.photos,r.x.atts,c); await updateDoc(doc(db,'classes',c,'notices',r.id),{photos:[],atts:[]}); }
+      else if(r.kind==='item'){ await delAttach(r.x.photos,r.x.atts,c); await deleteDoc(doc(db,'classes',c,'tabItems',r.id)); }
+      else if(r.kind==='book') await delBook(r.id,c); else await delFid(r.id,c);
+      toast('지웠어요'); renderStoreList(); renderStorageMeter();
+    }catch(e){ toast('지우지 못했어요'); bt.disabled=false; }
+  });
+}
+document.getElementById('storeAll').addEventListener('toggle',e=>{ if(e.target.open) renderStoreList(); });
 libReady=true;
 
 var hiddenTabs, tabOrder, removedTabs, tabDrag=null;
@@ -6437,7 +6516,7 @@ async function loadFirebase(){
     const au     = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js");
     ({ initializeApp } = appMod);
     ({ getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
-       doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp } = fs);
+       doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp, collectionGroup } = fs);
     ({ getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = au);
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);

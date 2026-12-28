@@ -4944,9 +4944,9 @@ async function downloadFid(fid,name,mime){
     const url=URL.createObjectURL(new Blob([u],{type:mime||'application/octet-stream'})); const a=document.createElement('a'); a.href=url; a.download=name||'file'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
   }catch(e){ toast('내려받지 못했어요'); }
 }
-async function delFid(fid,cid){
+async function delFid(fid,cid,strict){
   const C=n=>collection(db,'classes',cid||classId,n), D=(n,i)=>doc(db,'classes',cid||classId,n,i);
-  try{ const s=await getDocs(query(C('fileChunks'),where('fid','==',fid))); let bt=writeBatch(db),k=0; for(const d of s.docs){ bt.delete(d.ref); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } } bt.delete(D('files',fid)); await bt.commit(); }catch(e){}
+  try{ const s=await getDocs(query(C('fileChunks'),where('fid','==',fid))); let bt=writeBatch(db),k=0; for(const d of s.docs){ bt.delete(d.ref); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } } bt.delete(D('files',fid)); await bt.commit(); }catch(e){ if(strict) throw e; }
   delete fileB64Cache[fid];
 }
 /* ---------- PDF → 전자책 (쪽마다 그림) ---------- */
@@ -4978,11 +4978,11 @@ async function bookPage(bid,i){
   try{ const s=await getDoc(docRef('bookPages',k)); if(s.exists()){ bookPageCache[k]=s.data().data; return bookPageCache[k]; } }catch(e){}
   return '';
 }
-async function delBook(bid,cid){
+async function delBook(bid,cid,strict){
   const D=(n,i)=>doc(db,'classes',cid||classId,n,i);
   try{ const b=await getDoc(D('books',bid)); const d=b.exists()?b.data():{pages:0};
     let bt=writeBatch(db),k=0; for(let i=0;i<(d.pages||0);i++){ bt.delete(D('bookPages',bid+'_'+i)); if(++k>=200){ await bt.commit(); bt=writeBatch(db); k=0; } }
-    bt.delete(D('books',bid)); await bt.commit(); if(d.fid) await delFid(d.fid,cid); }catch(e){}
+    bt.delete(D('books',bid)); await bt.commit(); if(d.fid) await delFid(d.fid,cid,strict); }catch(e){ if(strict) throw e; }
 }
 /* ---------- 전자책 보기 창 ---------- */
 var bkv=null;
@@ -5067,7 +5067,7 @@ function makePicker(box,pdfDefault){
   };
   return st;
 }
-async function delAttach(photos,atts,cid){ for(const f of photos||[]) await delFid(f,cid); for(const a of atts||[]) a.t==='book'? await delBook(a.bid,cid) : await delFid(a.fid,cid); }
+async function delAttach(photos,atts,cid,strict){ for(const f of photos||[]) await delFid(f,cid,strict); for(const a of atts||[]) a.t==='book'? await delBook(a.bid,cid,strict) : await delFid(a.fid,cid,strict); }
 
 /* ---------- 공지 첨부 ---------- */
 var noticePicker=makePicker(document.getElementById('nAttach'),'file');
@@ -5203,11 +5203,19 @@ async function renderStoreList(){
       : `[${storeClassName(c)}] '${t}'를 지울까요? 되돌릴 수 없어요.`;
     if(!confirm(msg)) return; bt.disabled=true;
     try{
-      if(r.kind==='notice'){ await delAttach(r.x.photos,r.x.atts,c); await updateDoc(doc(db,'classes',c,'notices',r.id),{photos:[],atts:[]}); }
-      else if(r.kind==='item'){ await delAttach(r.x.photos,r.x.atts,c); await deleteDoc(doc(db,'classes',c,'tabItems',r.id)); }
-      else if(r.kind==='book') await delBook(r.id,c); else await delFid(r.id,c);
-      toast('지웠어요'); renderStoreList(); renderStorageMeter();
-    }catch(e){ toast('지우지 못했어요'); bt.disabled=false; }
+      if(r.kind==='notice'){
+        // 하나씩 지우고, 실제로 지워진 것만 공지에서 뺌 (실패한 첨부는 공지에 그대로 남김)
+        const leftP=[], leftA=[]; let fail=0;
+        for(const f of r.x.photos||[]){ try{ await delFid(f,c,true); }catch(e){ leftP.push(f); fail++; } }
+        for(const a of r.x.atts||[]){ try{ a.t==='book'? await delBook(a.bid,c,true) : await delFid(a.fid,c,true); }catch(e){ leftA.push(a); fail++; } }
+        await updateDoc(doc(db,'classes',c,'notices',r.id),{photos:leftP,atts:leftA});
+        if(fail) throw new Error('part');
+      }
+      else if(r.kind==='item'){ await delAttach(r.x.photos,r.x.atts,c,true); await deleteDoc(doc(db,'classes',c,'tabItems',r.id)); }
+      else if(r.kind==='book') await delBook(r.id,c,true); else await delFid(r.id,c,true);
+      toast('지웠어요');
+    }catch(e){ toast(e&&e.message==='part'?'일부를 지우지 못했어요. 못 지운 첨부는 공지에 그대로 있어요':'지우지 못했어요. 목록을 다시 확인해 보세요'); }
+    renderStoreList(); renderStorageMeter();
   });
 }
 document.getElementById('storeAll').addEventListener('toggle',e=>{ if(e.target.open) renderStoreList(); });

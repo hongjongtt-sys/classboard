@@ -498,6 +498,17 @@
   .vt-c .vt-mate{display:block;font-size:16px}
   .vt-c .vt-mate em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-right:6px}
   @media (max-width:560px){ .vt-pair{grid-template-columns:46px 1fr 30px} .vt-pair select:nth-of-type(2){grid-column:2} }
+  .vt-cheer{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line-strong);border-radius:12px;padding:10px 12px;resize:vertical}
+  .vt-cheers{margin-top:14px;border:1px solid var(--line-strong);border-radius:12px;padding:10px 14px;background:#fbfdfc}
+  .vt-cheers summary{cursor:pointer;font-weight:800;font-size:15px}
+  .vt-cg{margin-top:10px}
+  .vt-cm{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+  .vt-cm .t{flex:1;min-width:0;word-break:break-all}
+  .vt-cm.hid .t{color:var(--muted);text-decoration:line-through}
+  .vt-cm.sent .t{color:#155e40}
+  .vt-notes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .vt-note{background:#fff4b8;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.45}
+  .vt-note:nth-child(3n+2){background:#d8f0d0}.vt-note:nth-child(3n){background:#d6ecff}
   .vt-done{text-align:center;padding:22px 8px}
   .vt-done .big{font-size:46px;display:block}
   .vt-done b{display:block;font-size:18px;margin:4px 0}
@@ -5501,6 +5512,11 @@ function renderCodeCard(){
 var VT_MAX = 12;
 var votePolls=[], voteSel=null, voteTallies={}, voteDoneMap={}, voteMine={}, voteSubs=[], voteSubsKey='';
 var voteForm=null, votePick={}, voteStageId=null, voteReady=false;
+var voteCheerTxt={}, voteCheers={}, voteMyCheers=[];
+// 응원 메시지: 비속어는 보내기 전에 막아요(선생님이 한 번 더 걸러서 후보에게 보내요)
+var VT_BAD=/(시\s*발|씨\s*발|ㅅ\s*ㅂ|ㅆ\s*ㅂ|병\s*신|ㅂ\s*ㅅ|개\s*새|개\s*색|새\s*끼|좆|존\s*나|졸\s*라|ㅈ\s*ㄴ|지\s*랄|ㅈ\s*ㄹ|미\s*친|꺼\s*져|닥\s*쳐|엿\s*먹|싸\s*가|애\s*미|애\s*비|느\s*금|fuck|shit|bitch)/i;
+function vtCheerOn(p){ return p.kind==='elect' && !!p.cheer; }
+function vtClean(t){ return String(t||'').replace(/[.\-_~!*·,\s]/g,''); }
 function vtList(){ return votePolls.filter(p=>!p.archived && (isTeacher || p.open || p.reveal)); }
 function vtCur(){ const l=vtList(); return l.find(p=>p.id===voteSel) || l[0] || null; }
 function vtDoneCount(pid){ return Object.keys(voteDoneMap[pid]||{}).length; }
@@ -5536,8 +5552,11 @@ function vtSubscribe(){
   const key=(isTeacher?'T':'S'+studentNo+(isVerified()?'v':''))+'|'+want.map(p=>p.id+(p.reveal?'r':'')).join(',');
   if(key===voteSubsKey) return; voteSubsKey=key;
   voteSubs.forEach(u=>u&&u()); voteSubs=[];
+  if(!isTeacher && isVerified()) voteSubs.push(onSnapshot(query(col('voteCheers'),where('toNos','array-contains',String(studentNo))),s=>{ voteMyCheers=s.docs.map(d=>({id:d.id,...d.data()})); renderVotePanel(); },()=>{ voteMyCheers=[]; }));
+  else voteMyCheers=[];
   want.forEach(p=>{
     if(isTeacher || p.reveal) voteSubs.push(onSnapshot(docRef('voteTally',p.id),s=>{ voteTallies[p.id]=s.exists()?s.data():{}; renderVotePanel(); renderVoteStage(); },()=>{}));
+    if(isTeacher && p.cheer) voteSubs.push(onSnapshot(query(col('voteCheers'),where('pid','==',p.id)),s=>{ voteCheers[p.id]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?-1:1); renderVotePanel(); },()=>{}));
     if(isTeacher) voteSubs.push(onSnapshot(query(col('voteDone'),where('pid','==',p.id)),s=>{ const m={}; s.docs.forEach(d=>m[d.data().no]=1); voteDoneMap[p.id]=m; renderVotePanel(); renderVoteStage(); },()=>{}));
     else if(isVerified() && (p.voters||[]).includes(String(studentNo))) voteSubs.push(onSnapshot(docRef('voteDone',p.id+'__'+studentNo),s=>{ voteMine[p.id]=s.exists(); renderVotePanel(); },()=>{}));
   });
@@ -5553,7 +5572,7 @@ function renderVoteStudent(root){
   if(!u || !studentNo){ root.innerHTML=`<div class="card lock-card"><span class="big">🗳️</span><b>로그인하면 투표할 수 있어요</b><p>한 사람이 한 번만 투표할 수 있도록 학번으로 로그인해요.</p><button class="btn" id="vtLogin" style="max-width:260px;margin:0 auto;background:var(--c-vote)">학생 로그인</button></div>`; document.getElementById('vtLogin').onclick=()=>document.getElementById('stuBtn').click(); return; }
   if(!isVerified()){ root.innerHTML=`<div class="card lock-card"><span class="big">🔑</span><b>확인 코드를 한 번 넣어 주세요</b><p>내 학번으로 다른 사람이 투표하지 못하게 하는 장치예요.</p><button class="btn" id="vtCode" style="max-width:260px;margin:0 auto;background:var(--c-vote)">확인 코드 넣기</button></div>`; document.getElementById('vtCode').onclick=openCodeModal; return; }
   const list=vtList();
-  if(!list.length){ root.innerHTML=`<div class="card"><div class="empty"><span class="big">🗳️</span>지금 열린 투표가 없어요.</div></div>`; return; }
+  if(!list.length){ root.innerHTML=`<div class="card"><div class="empty"><span class="big">🗳️</span>지금 열린 투표가 없어요.</div></div>`; vtMyCheersInto(root); return; }
   root.innerHTML=list.map(p=>{
     const mine=(p.voters||[]).includes(String(studentNo));
     const head=`<h2>${esc(p.title)}</h2><p class="sub">${p.seats&&p.seats.length?`뽑는 자리: ${esc(p.seats.join(' · '))} · `:''}${p.maxPick>1?`${p.maxPick}개까지 고르기`:'하나만 고르기'}</p>`;
@@ -5564,6 +5583,7 @@ function renderVoteStudent(root){
     const sel=votePick[p.id]||[];
     return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}
       <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${o.mate?`<span class="vt-no">${esc(o.label.split(' ').slice(0,2).join(' '))}</span>${o.mate.map(m=>`<span class="vt-mate"><em>${esc(m.role)}</em>${esc(m.name)}</span>`).join('')}`:`${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}`}</button>`).join('')}</div>
+      ${vtCheerOn(p)&&sel.length?`<label class="fld" style="margin-top:14px">💌 ${esc(vtPickName(p,sel[0]))}에게 응원 한마디</label><textarea class="vt-cheer" data-vcheer="${p.id}" maxlength="80" rows="2" placeholder="예: 우리 반을 위해 열심히 해 줘! 응원할게">${esc(voteCheerTxt[p.id]||'')}</textarea><p class="hint" style="margin:2px 0 0">80자까지 · 이름은 남지 않아요 · 선생님이 확인한 뒤 후보에게 전해져요</p>`:''}
       <div style="height:14px"></div>
       <button class="btn" data-vsend="${p.id}" style="background:var(--c-vote);padding:14px">투표하기${p.maxPick>1?` (${sel.length}/${p.maxPick})`:''}</button>
       <p class="hint" style="text-align:center">한 번 내면 바꿀 수 없어요.</p></div>`;
@@ -5575,11 +5595,24 @@ function renderVoteStudent(root){
     votePick[p.id]=sel; renderVotePanel();
   });
   root.querySelectorAll('[data-vsend]').forEach(b=>b.onclick=()=>sendVote(b.dataset.vsend, b));
+  root.querySelectorAll('[data-vcheer]').forEach(t=>{ t.oninput=()=>{ voteCheerTxt[t.dataset.vcheer]=t.value; }; if(vtFocusCheer===t.dataset.vcheer){ t.focus(); t.setSelectionRange(t.value.length,t.value.length); } t.onfocus=()=>vtFocusCheer=t.dataset.vcheer; t.onblur=()=>{ setTimeout(()=>{ if(document.activeElement!==t) vtFocusCheer=null; },0); }; });
+  vtMyCheersInto(root);
 }
+// 나에게 온 응원 메시지 (후보였던 학생, 투표가 끝난 뒤에도 보여요)
+function vtMyCheersInto(root){
+  if(!voteMyCheers.length) return;
+  const by={}; voteMyCheers.forEach(c=>{ (by[c.pid]=by[c.pid]||[]).push(c); });
+  root.insertAdjacentHTML('afterbegin', Object.entries(by).map(([pid,cs])=>{ const pp=votePolls.find(x=>x.id===pid); return `<div class="card vt-mycheer"><h2>💌 나에게 온 응원 메시지</h2><p class="sub">${esc(pp?pp.title:'')} · ${cs.length}개</p><div class="vt-notes">${cs.map(c=>`<div class="vt-note">${esc(c.text)}</div>`).join('')}</div></div>`; }).join(''));
+}
+var vtFocusCheer=null;
+function vtPickName(p,oid){ const o=(p.options||[]).find(x=>x.id===oid)||{}; return o.mate? o.mate.map(m=>m.name).join('·') : (o.label||''); }
 async function sendVote(pid, btn){
   const p=votePolls.find(x=>x.id===pid); if(!p) return;
   const sel=votePick[pid]||[];
   if(!sel.length) return toast('먼저 골라 주세요');
+  const cheer=vtCheerOn(p)? String(voteCheerTxt[pid]||'').trim().slice(0,80) : '';
+  if(vtCheerOn(p) && cheer.length<2) return toast('응원 한마디를 적어 주세요');
+  if(cheer && VT_BAD.test(vtClean(cheer))) return toast('고운 말로 다시 적어 주세요');
   const names=sel.map(id=>((p.options||[]).find(o=>o.id===id)||{}).label).join(', ');
   if(!confirm(`'${names}'(으)로 투표할까요?\n낸 뒤에는 바꿀 수 없어요.`)) return;
   btn.disabled=true;
@@ -5588,7 +5621,10 @@ async function sendVote(pid, btn){
     bt.set(docRef('voteDone',pid+'__'+studentNo),{pid, no:String(studentNo), at:serverTimestamp()});
     const up={total:increment(sel.length)}; sel.forEach(o=>up[o]=increment(1));
     bt.update(docRef('voteTally',pid),up);
+    // 응원 메시지: 쓴 사람은 남기지 않아요. 무작위 이름, 시간 없음
+    if(cheer) bt.set(doc(col('voteCheers')),{pid, to:sel[0], text:cheer, toNos:[], hidden:false});
     await bt.commit();
+    delete voteCheerTxt[pid];
     delete votePick[pid]; voteMine[pid]=true; toast('투표했어요'); renderVotePanel();
   }catch(e){ btn.disabled=false; toast('투표하지 못했어요. 이미 투표했거나 투표가 닫혔어요'); }
 }
@@ -5619,6 +5655,7 @@ function renderVoteTeacher(root){
       <label class="fld">보기 <span class="hint">(한 줄에 하나, ${VT_MAX}개까지)</span></label>
       <textarea id="vtOpts" rows="4" placeholder="에버랜드&#10;롯데월드&#10;서울랜드">${esc(f.opts)}</textarea>
       <label class="fld">몇 개까지 고르기</label><input type="number" id="vtMax" min="1" max="${VT_MAX}" value="${f.maxPick}" style="max-width:120px"/>`}
+    ${f.kind==='elect'?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="vtCheer" ${f.cheer!==false?'checked':''}/> 투표할 때 고른 후보에게 응원 메시지 쓰기 (선생님이 확인한 뒤 후보에게 전해요)</label>`:''}
     <p class="hint">투표하는 사람: 상벌점 명단 ${roster.length}명 · 누가 무엇을 골랐는지는 저장되지 않고, 표 수 합계와 '투표했음'만 남아요.</p>
     <button class="btn" id="vtCreate" style="background:var(--c-vote)">투표 만들기</button>
   </details>`;
@@ -5644,6 +5681,7 @@ function renderVoteTeacher(root){
         <button class="btn small ghost" id="vtArch" style="flex:0 0 auto">목록에서 치우기</button>
       </div>
       <div class="vt-seats">${(p.roster||[]).map(r=>`<div class="vt-seat ${(voteDoneMap[p.id]||{})[r.no]?'on':''}">${esc(r.name||r.no)}<small>${esc(r.no)}</small></div>`).join('')}</div>
+      ${p.cheer?vtCheerAdminHTML(p):''}
       ${p.counted?`<hr class="soft"/><h2 style="margin-top:6px">결과</h2>${vtResultHTML(p)}
         <p class="${check?'vt-ok':'vt-bad'}" style="margin-top:10px">${check?`✓ 표 수 확인: 투표한 ${done}명 · ${total}표`:`⚠ 표 수가 맞지 않아요: 투표한 ${done}명 · ${total}표`}</p>
         ${w.tie?`<div class="gr-warn">동점이에요: ${w.tie.opts.map(o=>esc(o.label)).join(', ')} (${w.tie.opts[0].n}표). <b>${esc(w.tie.seats.join(' · '))}</b> 자리를 정하려면 결선 투표를 하세요. <button class="sh-mini" id="vtRunoff">동점자끼리 결선 투표 만들기</button></div>`:''}`:''}
@@ -5660,11 +5698,25 @@ function renderVoteTeacher(root){
   bindVoteTeacher(p);
 }
 function vtRoleNames(f){ const r=String(f.seats||'').split(/[,，·]/).map(x=>x.trim()).filter(Boolean); return [r[0]||'정반장', r[1]||'부반장']; }
+function vtOptNos(p,oid){ const o=(p.options||[]).find(x=>x.id===oid)||{}; return o.mate? o.mate.map(m=>String(m.no)) : (o.no? String(o.no).split(',') : []); }
+function vtCheerAdminHTML(p){
+  const cs=voteCheers[p.id]||[];
+  const sent=cs.filter(c=>(c.toNos||[]).length).length, bad=cs.filter(c=>c.hidden).length, wait=cs.length-sent-bad;
+  const groups=(p.options||[]).map(o=>({o, list:cs.filter(c=>c.to===o.id)})).filter(g=>g.list.length);
+  return `<details class="vt-cheers" id="vtCheers_${p.id}" ${document.getElementById('vtCheers_'+p.id)?.open?'open':''}><summary>💌 응원 메시지 ${cs.length}개 <span class="hint">· 후보에게 보냄 ${sent} · 숨김 ${bad} · 확인 전 ${wait}</span></summary>
+    <p class="hint" style="margin:6px 0">선생님만 보는 화면이에요(프로젝터 화면에는 나오지 않아요). 쓴 학생 이름은 저장되지 않아요. '보내기'를 누른 메시지만 그 후보 학생의 투표 탭에 보여요.</p>
+    <div class="row" style="margin-bottom:8px">${wait?`<button class="btn small" data-vcall="${p.id}" style="background:var(--c-vote);flex:0 0 auto">확인 전 ${wait}개 모두 보내기</button>`:''}${cs.length?`<button class="btn small ghost" data-vcprint="${p.id}" style="flex:0 0 auto">후보별 인쇄</button>`:''}</div>
+    ${groups.map(g=>`<div class="vt-cg"><b>${esc(vtPickName(p,g.o.id))}</b> <span class="hint">${g.list.length}개</span>${g.list.map(c=>{ const st=c.hidden?'hid':((c.toNos||[]).length?'sent':''); const flag=VT_BAD.test(vtClean(c.text));
+      return `<div class="vt-cm ${st}"><span class="t">${flag?'⚠ ':''}${esc(c.text)}</span>${st==='sent'?'<span class="vt-ok">보냄</span>':''}${st==='hid'?'<span class="hint">숨김</span>':''}
+        ${st!=='sent'?`<button class="sh-mini" data-vcsend="${c.id}" data-vcp="${p.id}">보내기</button>`:''}${st!=='hid'?`<button class="sh-mini" data-vchide="${c.id}" style="color:var(--danger)">숨기기</button>`:''}</div>`; }).join('')}</div>`).join('')||'<p class="hint">아직 메시지가 없어요.</p>'}
+  </details>`;
+}
 function vtSaveForm(){
   const g=id=>document.getElementById(id);
   if(g('vtTitle')) voteForm.title=g('vtTitle').value;
   if(g('vtSeats')) voteForm.seats=g('vtSeats').value;
   if(g('vtRoles')) voteForm.seats=g('vtRoles').value;
+  if(g('vtCheer')) voteForm.cheer=g('vtCheer').checked;
   if(g('vtOpts')) voteForm.opts=g('vtOpts').value;
   if(g('vtMax')) voteForm.maxPick=Math.max(1,Math.min(VT_MAX,parseInt(g('vtMax').value,10)||1));
 }
@@ -5681,6 +5733,13 @@ function bindVoteTeacher(p){
   root.querySelectorAll('[data-vsel]').forEach(b=>b.onclick=()=>{ voteSel=b.dataset.vsel; renderVotePanel(); });
   root.querySelectorAll('[data-vunarch]').forEach(b=>b.onclick=async()=>{ await updateDoc(docRef('votePolls',b.dataset.vunarch),{archived:false}); voteSel=b.dataset.vunarch; toast('다시 꺼냈어요'); });
   root.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>{ const x=votePolls.find(v=>v.id===b.dataset.vdel); if(x) deletePoll(x); });
+  root.querySelectorAll('[data-vcsend]').forEach(b=>b.onclick=async()=>{ const pp=votePolls.find(x=>x.id===b.dataset.vcp); const c=(voteCheers[pp.id]||[]).find(x=>x.id===b.dataset.vcsend); if(!c) return; await updateDoc(docRef('voteCheers',c.id),{toNos:vtOptNos(pp,c.to), hidden:false}); });
+  root.querySelectorAll('[data-vchide]').forEach(b=>b.onclick=async()=>{ await updateDoc(docRef('voteCheers',b.dataset.vchide),{toNos:[], hidden:true}); });
+  root.querySelectorAll('[data-vcall]').forEach(b=>b.onclick=async()=>{ const pp=votePolls.find(x=>x.id===b.dataset.vcall); const w=(voteCheers[pp.id]||[]).filter(c=>!c.hidden && !(c.toNos||[]).length);
+    const flagged=w.filter(c=>VT_BAD.test(vtClean(c.text)));
+    if(!confirm(`확인 전 메시지 ${w.length}개를 후보에게 보낼까요?${flagged.length?`\n⚠ 표시된 ${flagged.length}개는 빼고 보내요.`:''}`)) return;
+    const bt=writeBatch(db); w.filter(c=>!flagged.includes(c)).forEach(c=>bt.update(docRef('voteCheers',c.id),{toNos:vtOptNos(pp,c.to)})); await bt.commit(); toast('후보에게 보냈어요'); });
+  root.querySelectorAll('[data-vcprint]').forEach(b=>b.onclick=()=>printCheers(votePolls.find(x=>x.id===b.dataset.vcprint)));
   if(!p) return;
   g('vtStage').onclick=()=>openVoteStage(p.id);
   if(g('vtClose')) g('vtClose').onclick=async()=>{ if(!confirm('투표를 마감할까요? 아직 안 한 학생은 더 투표할 수 없어요.')) return; await updateDoc(docRef('votePolls',p.id),{open:false}); };
@@ -5731,7 +5790,7 @@ async function createPoll(){
     maxPick=Math.min(f.maxPick||1, options.length);
   }
   try{
-    await writePoll({title:title.slice(0,40), kind:f.kind, pair, options, seats, maxPick, roster, voters:roster.map(r=>r.no), runoffOf:''});
+    await writePoll({title:title.slice(0,40), kind:f.kind, pair, cheer:f.kind==='elect' && f.cheer!==false, options, seats, maxPick, roster, voters:roster.map(r=>r.no), runoffOf:''});
     voteForm=vtNewForm(); toast('투표를 열었어요'); const fc=document.getElementById('vtFormCard'); if(fc) fc.open=false; renderVotePanel();
   }catch(e){ toast('만들지 못했어요 (규칙을 게시했는지 확인)'); }
 }
@@ -5739,7 +5798,7 @@ async function createRunoff(p){
   const w=vtWinners(p); if(!w.tie) return;
   if(!confirm(`${w.tie.opts.map(o=>o.label).join(', ')} 끼리 결선 투표를 열까요?`)) return;
   try{
-    await writePoll({title:(p.title+' 결선').slice(0,40), kind:p.kind, pair:!!p.pair, options:w.tie.opts.map((o,i)=>{ const x={id:'o'+i,label:o.label,no:o.no||''}; if(o.mate) x.mate=o.mate; return x; }), seats:w.tie.seats, maxPick:1, roster:p.roster||[], voters:p.voters||[], runoffOf:p.id});
+    await writePoll({title:(p.title+' 결선').slice(0,40), kind:p.kind, pair:!!p.pair, cheer:!!p.cheer, options:w.tie.opts.map((o,i)=>{ const x={id:'o'+i,label:o.label,no:o.no||''}; if(o.mate) x.mate=o.mate; return x; }), seats:w.tie.seats, maxPick:1, roster:p.roster||[], voters:p.voters||[], runoffOf:p.id});
     toast('결선 투표를 열었어요'); renderVotePanel();
   }catch(e){ toast('만들지 못했어요'); }
 }
@@ -5747,6 +5806,7 @@ async function deletePoll(p){
   if(!confirm(`'${p.title}' 투표를 지울까요? 표 수와 투표 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
   try{
     const ds=await getDocs(query(col('voteDone'),where('pid','==',p.id)));
+    const cs=await getDocs(query(col('voteCheers'),where('pid','==',p.id))); cs.docs.forEach(d=>ds.docs.push(d));
     let bt=writeBatch(db), k=0;
     for(const d of ds.docs){ bt.delete(d.ref); if(++k>=400){ await bt.commit(); bt=writeBatch(db); k=0; } }
     bt.delete(docRef('voteTally',p.id)); bt.delete(docRef('votePolls',p.id)); await bt.commit();
@@ -5765,6 +5825,13 @@ function printVote(p){
   printHtml(`투표결과_${p.title}`, inner);
 }
 /* ---------- 프로젝터 화면 ---------- */
+function printCheers(p){
+  const cs=(voteCheers[p.id]||[]).filter(c=>!c.hidden);
+  const pages=(p.options||[]).map(o=>({o,list:cs.filter(c=>c.to===o.id)})).filter(g=>g.list.length).map(g=>`<div class="page"><div class="phead">💌 ${esc(vtPickName(p,g.o.id))}에게 온 응원 메시지 · ${esc(p.title)}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${g.list.map((c,i)=>`<div style="background:${['#fff4b8','#ffe0c2','#d8f0d0','#d6ecff','#f0dcff','#ffd9e3'][i%6]};border-radius:8px;padding:12px 14px;font-size:15px;line-height:1.5;page-break-inside:avoid">${esc(c.text)}</div>`).join('')}</div></div>`).join('');
+  if(!pages) return toast('인쇄할 메시지가 없어요');
+  printHtml(`응원메시지_${p.title}`, pages);
+}
 function openVoteStage(pid){ voteStageId=pid; document.getElementById('voteStage').classList.add('show'); document.body.style.overflow='hidden'; renderVoteStage(true); }
 function closeVoteStage(){ voteStageId=null; document.getElementById('voteStage').classList.remove('show'); document.body.style.overflow=''; }
 function renderVoteStage(fresh){
@@ -6921,7 +6988,7 @@ const BACKUP_COLS = [
   ['newsIssues','신문 호'],['newsArticles','신문 기사'],['newsPhotos','신문 사진'],
   ['tabItems','자료 탭 글'],['files','첨부 파일 정보'],['fileChunks','첨부 파일 내용'],['books','전자책 정보'],['bookPages','전자책 쪽'],
   ['grades','성적'],['gradeCodes','확인 코드'],['gradeClaims','학생 확인'],
-  ['votePolls','투표'],['voteTally','투표 표 수'],['voteDone','투표했음 표시']
+  ['votePolls','투표'],['voteTally','투표 표 수'],['voteDone','투표했음 표시'],['voteCheers','투표 응원 메시지']
 ];
 function bkEncode(v){
   if(v===null||v===undefined) return v;
@@ -6998,6 +7065,7 @@ function bkText(name,d){
   if(name==='bookPages') return `전자책 ${s(d.bid)} ${(+d.i||0)+1}쪽`;
   if(name==='votePolls') return `${s(d.title)} · ${(d.options||[]).map(o=>s(o.label)).join(', ')}`;
   if(name==='voteDone') return `${s(d.no)} 투표함`;
+  if(name==='voteCheers') return `💌 ${s(d.text)}${d.hidden?' (숨김)':''}`;
   if(name==='tabItems') return `${s(d.title)} ${d.note?'· '+s(d.note).slice(0,60):''}`;
   const j=JSON.stringify(d); return `<span style="font-size:12px;color:var(--ink-soft)">${esc(j.length>220?j.slice(0,220)+'…':j)}</span>`;
 }

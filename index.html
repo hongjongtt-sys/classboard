@@ -5160,9 +5160,9 @@ async function renderStoreList(){
   const classes=Object.keys(by).sort((a,c)=>storeYearKey(a)-storeYearKey(c)||a.localeCompare(c));
   const groups=[]; let grand=0;
   for(const c of classes){
-    const g=by[c]; let notices=[], items=[], issues=[], tabs={};
-    try{ notices=(await getDocs(C(c,'notices'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
-    try{ items=(await getDocs(C(c,'tabItems'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+    const g=by[c]; let notices=[], items=[], issues=[], tabs={}, refFail=false;
+    try{ notices=(await getDocs(C(c,'notices'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){ refFail=true; }
+    try{ items=(await getDocs(C(c,'tabItems'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){ refFail=true; }
     try{ issues=(await getDocs(C(c,'newsIssues'))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
     try{ const t=await getDoc(doc(db,'classes',c,'links','tabs')); (t.exists()&&t.data().custom||[]).forEach(x=>tabs[x.k]=x.name); }catch(e){}
     const owner={};   // fid/bid → 글
@@ -5176,7 +5176,8 @@ async function renderStoreList(){
     const news={}; g.photos.forEach(p=>{ const n=news[p.issueId]||(news[p.issueId]={kind:'news',id:p.issueId,x:issues.find(i=>i.id===p.issueId)||{},size:0,book:0,file:0,photo:0}); n.size+=p.size; n.photo++; });
     const rows=[...posts.filter(r=>r.size>0), ...Object.values(news), ...orphans].sort((a,b)=>b.size-a.size);
     const tot=rows.reduce((t,r)=>t+r.size,0); grand+=tot;
-    if(rows.length) groups.push({c,rows,tot,tabs});
+    if(refFail) tabs.__fail=1;
+    if(rows.length) groups.push({c,rows,tot,tabs,refFail});
   }
   const pct=Math.min(100,grand/1073741824*100);
   const when=x=>{ try{ return x.createdAt&&x.createdAt.toDate? x.createdAt.toDate().toLocaleDateString('ko-KR') : (x.date||''); }catch(e){ return ''; } };
@@ -5185,14 +5186,15 @@ async function renderStoreList(){
     if(r.kind==='notice') return ['공지', String(x.text||'(글 없음)').replace(/\s+/g,' ').slice(0,40)];
     if(r.kind==='item') return [tabs[x.tab]||'자료 탭', x.title||'(제목 없음)'];
     if(r.kind==='news') return ['신문', x.name? `${x.name} 제${x.no||1}호` : '(지운 호의 사진)'];
-    return ['어디에도 안 붙은 '+(r.kind==='book'?'전자책':'파일'), x.name||''];
+    return [(tabs.__fail?'확인 못 한 ':'어디에도 안 붙은 ')+(r.kind==='book'?'전자책':'파일'), x.name||''];
   };
   box.innerHTML=(partial?`<p class="hint" style="color:var(--danger)">지금은 이 학급만 보여요. 모든 학년도를 보려면 Firebase 규칙에 '용량 목록' 줄을 넣어 게시해 주세요.</p>`:'')+
     `<p class="hint" style="margin:0 0 8px">${partial?'이 학급':'게시판 전체'}: 파일·전자책·신문 사진 ${fmtSize(grand)} · 1GB 중 약 ${pct<0.1?'0.1% 미만':pct.toFixed(1)+'%'} · 오래된 학년도부터, 큰 것부터 보여요.</p>`+
     (groups.length? groups.map(gr=>`<details class="store-grp" ${gr.c===classId?'open':''} style="border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px">
       <summary style="cursor:pointer;font-weight:800">${esc(storeClassName(gr.c))} <span style="font-weight:600;color:var(--muted)">· ${fmtSize(gr.tot)} · ${gr.rows.length}개</span>${gr.c===classId?' <span class="hint" style="margin:0">(지금 학급)</span>':''}</summary>
-      ${gr.rows.map((r,i)=>{ const [w,t]=label(r,gr.tabs); return `<div class="sh-note"><div class="tx"><b>${esc(t)}</b><div style="font-size:12px;color:var(--muted)">${esc([w,what(r),when(r.x)].filter(Boolean).join(' · '))}</div></div>
-        <b style="white-space:nowrap;font-size:13px">${fmtSize(r.size)}</b>${r.kind==='news'?'':`<button class="sh-mini" data-sdel="${escQ(gr.c)}|${i}" style="color:var(--danger);border-color:var(--danger)">지우기</button>`}</div>`; }).join('')}
+      ${gr.refFail?`<p class="hint" style="color:var(--danger)">이 학급의 공지·자료 탭을 읽지 못해서 어디에 붙은 파일인지 확실하지 않아요. 안전을 위해 '어디에도 안 붙은' 항목은 지우기를 막았어요. 잠시 뒤 다시 열어 보세요.</p>`:''}
+      ${gr.rows.map((r,i)=>{ const [w,t]=label(r,gr.tabs); const noDel=r.kind==='news'||(gr.refFail&&(r.kind==='book'||r.kind==='file')); return `<div class="sh-note"><div class="tx"><b>${esc(t)}</b><div style="font-size:12px;color:var(--muted)">${esc([w,what(r),when(r.x)].filter(Boolean).join(' · '))}</div></div>
+        <b style="white-space:nowrap;font-size:13px">${fmtSize(r.size)}</b>${noDel?'':`<button class="sh-mini" data-sdel="${escQ(gr.c)}|${i}" style="color:var(--danger);border-color:var(--danger)">지우기</button>`}</div>`; }).join('')}
       </details>`).join('') : '<div class="hint">올린 파일·전자책·신문 사진이 아직 없어요.</div>')+
     `<p class="hint">신문 사진은 신문 탭 → 목록에서 치우기 → 🗂 치운 호에서 '완전히 지우기'로 지워요. 지우기 전에 그 학급 코드로 들어가 설정 → 학급 백업을 받아 두면 안심이에요.</p>`;
   box.querySelectorAll('[data-sdel]').forEach(bt=>bt.onclick=async()=>{
@@ -5212,7 +5214,13 @@ async function renderStoreList(){
         if(fail) throw new Error('part');
       }
       else if(r.kind==='item'){ await delAttach(r.x.photos,r.x.atts,c,true); await deleteDoc(doc(db,'classes',c,'tabItems',r.id)); }
-      else if(r.kind==='book') await delBook(r.id,c,true); else await delFid(r.id,c,true);
+      else {
+        // 지우기 직전 다시 확인: 공지·자료 탭 어디에라도 붙어 있으면 지우지 않음
+        const [ns,ts]=await Promise.all([getDocs(collection(db,'classes',c,'notices')),getDocs(collection(db,'classes',c,'tabItems'))]);
+        const used=[...ns.docs,...ts.docs].some(d=>{ const x=d.data(); return (x.photos||[]).includes(r.id)||(x.atts||[]).some(a=>a.fid===r.id||a.bid===r.id); });
+        if(used){ toast('공지나 자료 탭에 붙어 있는 파일이라 지우지 않았어요'); renderStoreList(); return; }
+        r.kind==='book'? await delBook(r.id,c,true) : await delFid(r.id,c,true);
+      }
       toast('지웠어요');
     }catch(e){ toast(e&&e.message==='part'?'일부를 지우지 못했어요. 못 지운 첨부는 공지에 그대로 있어요':'지우지 못했어요. 목록을 다시 확인해 보세요'); }
     renderStoreList(); renderStorageMeter();

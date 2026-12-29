@@ -454,6 +454,74 @@
   .gr-drop b{font-size:15px;color:var(--c-grade)} .gr-drop span{font-size:12.5px;color:var(--muted)}
   .gr-drop:hover,.gr-drop.over{background:color-mix(in srgb,var(--c-grade) 9%,#fff);border-color:var(--c-grade)}
   .gr-preview{border:2px dashed color-mix(in srgb,var(--c-grade) 35%,transparent);border-radius:14px;padding:4px 12px 8px;margin-top:12px;background:#fbfdfe}
+  /* ===== 학급 투표 (2026-12 추가) ===== */
+  :root{--c-vote:#1f7a55}
+  .tab[data-k="vote"] .dot{background:var(--c-vote)}
+  .tab.active[data-k="vote"]{background:var(--c-vote)}
+  .tab.active[data-k="vote"] .dot{background:#fff}
+  .lock-card{text-align:center;padding:38px 20px}
+  .lock-card .big{font-size:44px;display:block;margin-bottom:6px}
+  .lock-card b{display:block;font-size:18px;margin-bottom:6px}
+  .lock-card p{color:var(--ink-soft);font-size:14px;margin:0 0 14px}
+  .vt-kind{display:flex;gap:6px;margin:4px 0 8px}
+  .vt-kind button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line-strong);background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink-soft)}
+  .vt-kind button.on{background:var(--c-vote);border-color:var(--c-vote);color:#fff}
+  .vt-pick input{accent-color:var(--c-vote)}
+  .vt-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .vt-pill{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink-soft)}
+  .vt-pill.on{background:#e7f4ee;border-color:#9fd3bb;color:#155e40}
+  .vt-pill .st{font-size:11px;margin-left:5px;padding:1px 6px;border-radius:6px;background:#eef2f6;color:var(--muted)}
+  .vt-pill .st.open{background:var(--c-vote);color:#fff}
+  .vt-meter{height:10px;border-radius:6px;background:#e9eef3;overflow:hidden;margin:8px 0 4px}
+  .vt-meter i{display:block;height:100%;background:var(--c-vote);border-radius:6px;transition:width .4s var(--ease)}
+  .vt-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin-top:10px}
+  .vt-seat{border-radius:9px;padding:7px 4px;text-align:center;font-size:12.5px;font-weight:700;background:#eef2f6;color:#8a97a8;border:1px solid #e1e8ef;line-height:1.25}
+  .vt-seat small{display:block;font-size:11px;font-weight:600;opacity:.8}
+  .vt-seat.on{background:#2fb36f;border-color:#259a5e;color:#fff}
+  .vt-res{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .vt-row{display:grid;grid-template-columns:minmax(80px,140px) 1fr 52px;gap:8px;align-items:center;font-size:14px}
+  .vt-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vt-bar{height:26px;border-radius:7px;background:#eef2f6;overflow:hidden;position:relative}
+  .vt-bar i{position:absolute;inset:0 auto 0 0;background:#9ccfb6;border-radius:7px}
+  .vt-row.win .vt-bar i{background:var(--c-vote)}
+  .vt-row .n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+  .vt-tag{display:inline-block;font-size:11px;font-weight:800;background:#fff3c4;color:#7a5410;border-radius:6px;padding:1px 6px;margin-left:6px}
+  .vt-ok{color:#1f7a45;font-weight:700;font-size:13px}
+  .vt-bad{color:var(--danger);font-weight:700;font-size:13px}
+  .vt-cands{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .vt-c{background:#fff;border:2px solid var(--line-strong);border-radius:14px;padding:16px 10px;text-align:center;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;line-height:1.3}
+  .vt-c small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+  .vt-c.on{border-color:var(--c-vote);background:#e7f4ee;color:#155e40;box-shadow:0 0 0 3px color-mix(in srgb,var(--c-vote) 25%,transparent)}
+  .vt-done{text-align:center;padding:22px 8px}
+  .vt-done .big{font-size:46px;display:block}
+  .vt-done b{display:block;font-size:18px;margin:4px 0}
+  /* 프로젝터 화면 (국회 전광판처럼) */
+  #voteStage{position:fixed;inset:0;z-index:90;background:#0f1b2d;color:#fff;display:none;flex-direction:column;padding:26px 34px 22px;overflow:auto}
+  #voteStage.show{display:flex}
+  .vs-top{display:flex;align-items:flex-start;gap:20px}
+  .vs-title{font-size:clamp(26px,3.4vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.2}
+  .vs-sub{font-size:15px;color:#9fb3c8;margin-top:6px}
+  .vs-count{margin-left:auto;text-align:right;flex:0 0 auto}
+  .vs-count b{font-size:clamp(40px,6vw,76px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:#5ee39a}
+  .vs-count span{font-size:22px;color:#9fb3c8;font-weight:700}
+  .vs-qr{background:#fff;border-radius:12px;padding:6px;flex:0 0 auto}
+  .vs-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px;margin-top:22px;align-content:start;flex:1}
+  .vs-seat{border-radius:10px;padding:12px 6px;text-align:center;font-size:17px;font-weight:800;background:#1c2b42;color:#5d7391;border:1px solid #243756;transition:background .35s,color .35s,transform .35s}
+  .vs-seat small{display:block;font-size:12px;font-weight:600;opacity:.75}
+  .vs-seat.on{background:#21a35f;border-color:#3ccf82;color:#fff;transform:scale(1.03);box-shadow:0 0 18px rgba(60,207,130,.35)}
+  .vs-res{display:flex;flex-direction:column;gap:14px;margin-top:26px;flex:1;max-width:1100px;width:100%;align-self:center}
+  .vs-row{display:grid;grid-template-columns:minmax(120px,220px) 1fr 80px;gap:14px;align-items:center;font-size:clamp(18px,2vw,26px);font-weight:800}
+  .vs-bar{height:44px;border-radius:10px;background:#1c2b42;overflow:hidden;position:relative}
+  .vs-bar i{position:absolute;inset:0 auto 0 0;width:0;background:#4a6b93;border-radius:10px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+  .vs-row.win .vs-bar i{background:linear-gradient(90deg,#21a35f,#5ee39a)}
+  .vs-row .n{text-align:right;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s .9s}
+  .vs-row.go .n{opacity:1}
+  .vs-win{display:inline-block;font-size:.62em;background:#ffd166;color:#4a3500;border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle;opacity:0;transform:scale(.6);transition:opacity .4s 1.4s,transform .4s 1.4s}
+  .vs-row.go .vs-win{opacity:1;transform:none}
+  .vs-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .vs-foot button{font:inherit;font-weight:800;font-size:15px;border:none;border-radius:10px;padding:11px 18px;cursor:pointer;background:#243756;color:#dbe6f3}
+  .vs-foot button.go{background:#21a35f;color:#fff}
+  @media (max-width:560px){ .vt-row{grid-template-columns:76px 1fr 40px} .vt-cands{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -479,6 +547,7 @@
     <button class="tab" data-k="mood"><span class="dot"></span>기분</button>
     <button class="tab" data-k="news"><span class="dot"></span>신문</button>
     <button class="tab" data-k="grade"><span class="dot"></span>성적</button>
+    <button class="tab" data-k="vote"><span class="dot"></span>투표</button>
   </nav>
 </header>
 
@@ -531,7 +600,12 @@
   <section class="panel" data-panel="settings">
     <div class="card" style="padding:16px 20px">
       <h2>게시판 설정</h2>
-      <p class="sub" style="margin:0">학생에게는 보이지 않는 선생님 전용 화면이에요. 위 탭을 누르면 게시판으로 돌아가요. 성적 올리기·확인 코드는 성적 탭에 있어요.</p>
+      <p class="sub" style="margin:0">학생에게는 보이지 않는 선생님 전용 화면이에요. 위 탭을 누르면 게시판으로 돌아가요. 성적 올리기는 성적 탭에 있어요.</p>
+    </div>
+    <div class="card" id="codeCard">
+      <h2>학생 로그인 · 확인 코드</h2>
+      <p class="sub">학생은 <b>상단 '학생 로그인' → 가입</b>에서 학번·이름·확인 코드·비밀번호를 넣어야 가입돼요. 학급을 만들면 먼저 코드를 만들어 쪽지로 나눠 주세요. 성적 확인·투표도 이 코드로 본인 확인을 해요. 코드를 잃어버렸거나 남이 알게 됐으면 '새 코드'를 누르세요. 예전 코드는 바로 막혀요.</p>
+      <div id="codeBox"></div>
     </div>
     <div class="card" id="tabsCard">
       <h2>탭 관리</h2>
@@ -552,7 +626,7 @@
     </div>
     <div class="card" id="backupCard">
       <h2>학급 백업</h2>
-      <p class="sub">이 학급 코드의 내용을 JSON 파일 하나로 저장해요.<br><b>담기는 것</b> · 공지, D-day, 건의·상담, 1인1역, 칭찬 벽·칭찬샤워, 오늘의 기분, 보고서, 상벌점, 신문, 올린 성적과 확인 코드, 공지에 붙인 파일·사진, 자료 탭과 전자책 (화면에서 뺀 학급비 계좌·옛 성적 링크도 남아 있으면 함께)<br><b>안 담기는 것</b> · 학생 로그인 비밀번호</p>
+      <p class="sub">이 학급 코드의 내용을 JSON 파일 하나로 저장해요.<br><b>담기는 것</b> · 공지, D-day, 건의·상담, 1인1역, 칭찬 벽·칭찬샤워, 오늘의 기분, 보고서, 상벌점, 신문, 올린 성적과 확인 코드, 투표(표 수·투표했음 표시), 공지에 붙인 파일·사진, 자료 탭과 전자책 (화면에서 뺀 학급비 계좌·옛 성적 링크도 남아 있으면 함께)<br><b>안 담기는 것</b> · 학생 로그인 비밀번호</p>
       <div class="row">
         <button class="btn small" id="bkExport" style="background:var(--c-board)">JSON으로 저장</button>
         <button class="btn small ghost" id="bkOpenBtn">백업 파일 열어 보기</button>
@@ -682,6 +756,16 @@
     <div id="gradeRoot"></div>
   </section>
 
+  <!-- ===================== 학급 투표 ===================== -->
+  <section class="panel" data-panel="vote">
+    <div id="voteRoot"></div>
+  </section>
+
+  <!-- ===================== 로그인해야 볼 수 있는 탭 ===================== -->
+  <section class="panel" data-panel="locked">
+    <div class="card lock-card" id="lockRoot"></div>
+  </section>
+
 </div>
 
 <div class="modal-bg" id="classModal">
@@ -710,11 +794,12 @@
   <div class="modal">
     <button class="modal-x" data-close aria-label="닫기">×</button>
     <h3 id="stTitle">학생 로그인</h3>
-    <p id="stSub">한 번 로그인하면 게시판 모든 탭(보고서·칭찬샤워·신문·성적)에 그대로 적용돼요.</p>
+    <p id="stSub">한 번 로그인하면 게시판 모든 탭(보고서·칭찬샤워·신문·성적·투표)에 그대로 적용돼요.</p>
     <input type="text" id="stNo" placeholder="학번 (예: 20301)" inputmode="numeric" autocomplete="username" />
     <div id="stNameWrap" style="display:none"><div style="height:10px"></div><input type="text" id="stName" placeholder="이름" maxlength="10" /></div>
-    <div style="height:10px"></div>
-    <input type="password" id="stPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" />
+    <div id="stCodeWrap" style="display:none"><div style="height:10px"></div><input type="text" id="stCode" class="gr-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="확인 코드 6자리 (선생님께 받은 쪽지)" /></div>
+    <div id="stPwWrap"><div style="height:10px"></div>
+    <input type="password" id="stPw" placeholder="비밀번호 (6자 이상)" autocomplete="current-password" /></div>
     <div style="height:14px"></div>
     <button class="btn" id="stGo">로그인</button>
     <p class="hint" style="margin:10px 0 0;text-align:center"><a href="#" id="stSwitch">처음이에요 → 가입하기</a></p>
@@ -757,6 +842,7 @@
 <div class="mood-stage" id="moodStage" hidden></div>
 <div id="moodAnswerPage"></div>
 
+<div id="voteStage" aria-modal="true" role="dialog"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -3063,7 +3149,7 @@ var qrcode = function() {
 <script type="module">
 let initializeApp, getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
     doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp, collectionGroup;
-let getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged;
+let getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser;
 
 const firebaseConfig = {
   apiKey: "AIzaSyDEVJk1GOGjJdBfCJjuMyeXmzzKIw4wlKI",
@@ -3162,7 +3248,10 @@ function applyMode(){
   if(moodReady){ moodAnsFor=null; renderMoodPanel(true); }
   if(newsReady){ newsArtsFor=null; renderNewsPanel(); }
   if(gradeReady){ gMine={state:'idle',for:'',data:null}; renderGradePanel(); }
+  if(voteReady){ voteSubsKey=''; renderVotePanel(); }
+  renderCodeCard();
   applyHiddenTabs();
+  refreshLock();
   if(!isTeacher && document.querySelector('[data-panel="settings"]').classList.contains('active')) document.querySelector('.tab[data-k="board"]').click();
 }
 document.getElementById('modeBtn').onclick=()=>{
@@ -3193,13 +3282,16 @@ function onTabClick(t){
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');
   document.getElementById('setBtn').classList.remove('on');
-  document.querySelector(`[data-panel="${t.dataset.k}"]`).classList.add('active');
-  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news',grade:'--c-grade'};
+  const locked=typeof tabLocked==='function' && tabLocked(t.dataset.k);
+  document.querySelector(`[data-panel="${locked?'locked':t.dataset.k}"]`).classList.add('active');
+  if(locked){ renderLock(); document.documentElement.style.setProperty('--accent','var(--c-board)'); return; }
+  const colors={board:'--c-board',suggest:'--c-suggest',roles:'--c-roles',praise:'--c-praise',report:'--c-report',merit:'--c-merit',mood:'--c-mood',news:'--c-news',grade:'--c-grade',vote:'--c-vote'};
   document.documentElement.style.setProperty('--accent',`var(${colors[t.dataset.k]||'--c-lib'})`);
   if(t.dataset.k==='report') renderReportPanel();
   if(t.dataset.k==='merit') renderMeritPanel();
   if(t.dataset.k==='news') renderNewsPanel();
   if(t.dataset.k==='grade') renderGradePanel();
+  if(t.dataset.k==='vote') renderVotePanel();
   if(t.classList.contains('lib-tab')) renderLibTab(t.dataset.k);
 }
 
@@ -3224,7 +3316,7 @@ function openSettings(){
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
   document.querySelector('[data-panel="settings"]').classList.add('active');
   document.getElementById('setBtn').classList.add('on');
-  renderNewsEditorsCard(); renderStorageMeter();
+  renderNewsEditorsCard(); renderStorageMeter(); renderCodeCard();
   document.documentElement.style.setProperty('--accent','var(--c-board)');
   window.scrollTo({top:0});
 }
@@ -4670,25 +4762,7 @@ async function gLoadMine(){
 }
 function gStudentHTML(){
   const u=studentUser();
-  if(!u){
-    if(gAuthMode==='signup') return `<div class="card">
-      <h2>처음 참여 (가입)</h2>
-      <p class="sub">학번·이름·비밀번호를 정하세요. 다음부터는 학번과 비밀번호로 로그인합니다.</p>
-      <label class="fld">학번</label><input type="text" id="gNo" placeholder="예: 20301" inputmode="numeric" />
-      <label class="fld">이름</label><input type="text" id="gName" placeholder="이름" />
-      <label class="fld">비밀번호 (6자 이상)</label><input type="password" id="gPw" placeholder="비밀번호" />
-      <div style="height:12px"></div>
-      <button class="btn" id="gSignup" style="background:var(--c-grade)">가입하고 입장</button>
-      <p class="hint" style="margin-top:10px">이미 가입했나요? <a href="#" id="gToLogin" style="color:var(--c-grade)">로그인하기</a></p></div>`;
-    return `<div class="card">
-      <h2>내 성적 보기</h2>
-      <p class="sub">먼저 <b>게시판 가입 때 내가 정한 비밀번호</b>로 로그인하세요. 선생님이 준 확인 코드는 로그인한 다음 화면에서 넣어요.</p>
-      <label class="fld">학번</label><input type="text" id="gNo" placeholder="예: 20301" inputmode="numeric" />
-      <label class="fld">비밀번호 (확인 코드 아님)</label><input type="password" id="gPw" placeholder="게시판 비밀번호" />
-      <div style="height:12px"></div>
-      <button class="btn" id="gLogin" style="background:var(--c-grade)">로그인</button>
-      <p class="hint" style="margin-top:10px">처음이신가요? <a href="#" id="gToSignup" style="color:var(--c-grade)">비밀번호 정하고 가입</a></p></div>`;
-  }
+  if(!u) return `<div class="card lock-card"><span class="big">📊</span><b>로그인하면 내 성적을 볼 수 있어요</b><p>위쪽 '학생 로그인'에서 로그인하세요. 처음이면 선생님께 받은 확인 코드로 가입해요.</p><button class="btn" id="gLoginTop" style="max-width:260px;margin:0 auto;background:var(--c-grade)">학생 로그인</button></div>`;
   const head=`<div class="card"><div class="gr-head"><h2>내 성적</h2><span class="gr-meta">${esc(studentName||'')} (${esc(studentNo)}) · <a href="#" id="gLogout" style="color:var(--c-grade)">로그아웃</a></span></div>`;
   if(!gradeCfg.open) return head+`<div class="gr-state"><span class="big">🔒</span><b>지금은 성적 확인 기간이 아니에요</b>선생님이 열어 주시면 여기에서 볼 수 있어요.</div></div>`;
   if(gMine.for!==studentNo || gMine.state==='idle' || gMine.state==='loading') return head+`<div class="gr-state">불러오는 중…</div></div>`;
@@ -4732,11 +4806,10 @@ function gTeacherHTML(){
     return `<tr><td>${esc(r.no)}</td><td>${esc(r.name)}</td><td>${r.count?r.count+'개':'<span class="gr-no">없음</span>'}</td>
       <td class="cd">${c?esc(c.code):'<span class="gr-no">-</span>'}</td>
       <td>${ok?'<span class="gr-ok">확인 끝</span>':(c?'<span class="gr-no">아직</span>':'')}</td>
-      <td style="text-align:right"><button class="sh-mini" data-gview="${escQ(r.no)}" ${r.count?'':'disabled'}>보기</button> <button class="sh-mini" data-gnew="${escQ(r.no)}">${c?'새 코드':'코드 만들기'}</button></td></tr>`; }).join('');
+      <td style="text-align:right"><button class="sh-mini" data-gview="${escQ(r.no)}" ${r.count?'':'disabled'}>보기</button></td></tr>`; }).join('');
   h+=`<div class="card">
-    <h2>학생별 확인 코드</h2>
-    <p class="sub">학생은 게시판에 로그인한 뒤 이 코드를 처음 한 번만 넣어요. 코드를 잃어버렸거나 남이 알게 됐으면 '새 코드'를 누르세요. 예전 코드는 바로 막혀요.</p>
-    <div class="row" style="margin-bottom:8px"><button class="btn small" id="gMakeAll" style="background:var(--c-grade)">코드 없는 학생 모두 만들기</button><button class="btn small ghost" id="gPrint">코드 쪽지 인쇄</button></div>
+    <h2>학생별 성적</h2>
+    <p class="sub">확인 코드는 <a href="#" id="gToSet" style="color:var(--c-grade)">⚙ 설정 → 학생 로그인 · 확인 코드</a>에서 만들고 인쇄해요. 학생은 가입할 때 코드를 넣어요.</p>
     ${ro.length?`<div class="dtable-wrap"><table class="gr-t"><thead><tr><th>학번</th><th>이름</th><th>시험</th><th>확인 코드</th><th>학생</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">성적을 올리면 학생 목록이 생겨요.</div>'}
     ${gViewNo?gTeacherViewHTML():''}
     <hr class="soft"/>
@@ -4823,15 +4896,16 @@ async function gMakeCode(no, name){
   await setDoc(docRef('gradeCodes',no),{code:gNewCode(), name:name||'', at:serverTimestamp()});
 }
 function gPrintCodes(){
-  const ro=gRoster().filter(r=>gradeCodes[r.no]);
+  const ro=codeRoster().filter(r=>gradeCodes[r.no]);
   if(!ro.length) return toast('먼저 코드를 만드세요');
-  const slip=r=>`<div class="slip"><div class="t">${esc(classId?classId+'반 ':'')}성적 확인 코드</div><div class="who">${esc(r.no)} ${esc(r.name)}</div><div class="cd">${esc(gradeCodes[r.no].code)}</div><div class="how">① 게시판 → 성적 탭 → 내 비밀번호로 로그인(처음이면 가입)<br>② 다음 화면에 이 코드를 한 번 입력 · 남에게 보여 주지 마세요.</div></div>`;
+  const slip=r=>`<div class="slip"><div class="t">${esc(classId?classTitle(classId)+' ':'')}게시판 확인 코드</div><div class="who">${esc(r.no)} ${esc(r.name)}</div><div class="cd">${esc(gradeCodes[r.no].code)}</div><div class="how">게시판 위 '학생 로그인' → 처음이면 가입<br>학번·이름·이 코드·비밀번호를 넣어요 · 남에게 보여 주지 마세요</div></div>`;
   const inner=`<style>.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}.slip{border:1px dashed #999;padding:12px 10px;text-align:center;page-break-inside:avoid}.slip .t{font-size:11px;color:#666}.slip .who{font-size:14px;font-weight:800;margin-top:2px}.slip .cd{font:800 24px/1.3 Consolas,monospace;letter-spacing:.25em;margin:6px 0}.slip .how{font-size:10px;color:#555;line-height:1.4}</style>
     <div class="page"><div class="grid">${ro.map(slip).join('')}</div></div>`;
-  printHtml(`성적확인코드_${classId||''}`, inner);
+  printHtml(`확인코드_${classId||''}`, inner);
 }
 function bindGradeEvents(){
   const g=id=>document.getElementById(id);
+  if(g('gLoginTop')) g('gLoginTop').onclick=()=>document.getElementById('stuBtn').click();
   if(g('gLogin')) g('gLogin').onclick=()=> studentLogin(g('gNo').value.trim(), g('gPw').value);
   if(g('gSignup')) g('gSignup').onclick=()=> studentSignup(g('gNo').value.trim(), g('gName').value.trim(), g('gPw').value);
   if(g('gToSignup')) g('gToSignup').onclick=e=>{ e.preventDefault(); gAuthMode='signup'; renderGradePanel(); };
@@ -4878,6 +4952,7 @@ function bindGradeEvents(){
     catch(e){ toast('만들지 못했어요'); }
   };
   if(g('gPrint')) g('gPrint').onclick=gPrintCodes;
+  if(g('gToSet')) g('gToSet').onclick=e=>{ e.preventDefault(); openSettings(); };
   if(g('gWipe')) g('gWipe').onclick=async()=>{
     if(!gradeDocs.length) return toast('지울 성적이 없어요');
     if(!confirm(`올린 성적 ${gradeDocs.length}명분을 모두 지울까요? 되돌릴 수 없어요. (구글 시트 원본은 그대로예요)`)) return;
@@ -4899,9 +4974,9 @@ function startGradeListeners(){
     renderGradePanel();
   }, err=>{}));
   if(isTeacher){
-    us.push(onSnapshot(col('grades'),s=>{ gradeDocs=s.docs.map(d=>({id:d.id,...d.data()})); renderGradePanel(); }, err=>{}));
-    us.push(onSnapshot(col('gradeCodes'),s=>{ gradeCodes={}; s.docs.forEach(d=>gradeCodes[d.id]=d.data()); renderGradePanel(); }, err=>{}));
-    us.push(onSnapshot(col('gradeClaims'),s=>{ gradeClaims={}; s.docs.forEach(d=>gradeClaims[d.id]=d.data()); renderGradePanel(); }, err=>{}));
+    us.push(onSnapshot(col('grades'),s=>{ gradeDocs=s.docs.map(d=>({id:d.id,...d.data()})); renderGradePanel(); renderCodeCard(); }, err=>{}));
+    us.push(onSnapshot(col('gradeCodes'),s=>{ gradeCodes={}; s.docs.forEach(d=>gradeCodes[d.id]=d.data()); renderGradePanel(); renderCodeCard(); }, err=>{}));
+    us.push(onSnapshot(col('gradeClaims'),s=>{ gradeClaims={}; s.docs.forEach(d=>gradeClaims[d.id]=d.data()); renderGradePanel(); renderCodeCard(); }, err=>{}));
   } else { gradeDocs=[]; gradeCodes={}; gradeClaims={}; }
   return us;
 }
@@ -5315,6 +5390,382 @@ function renderTabManager(ordered){
   });
 }
 
+/* =========================================================
+   로그인해야 보기 + 학생 확인 코드 (2026-12 추가)
+   links/access {loginOnly} 를 켜면 로그인(확인 코드까지)한 학생만 알림판·기분 밖의 탭을 봐요.
+   확인 코드 = gradeCodes/{학번} (성적 확인 코드와 같은 것), 학생 확인 = gradeClaims/{학번}{uid,code}
+   ========================================================= */
+var accessCfg = {loginOnly:false};
+var stuClaim = null, stuClaimFor = '';      // 로그인한 학생의 확인 기록
+const OPEN_TABS = ['board','mood'];         // 로그인 없이 들어갈 수 있는 탭
+function isVerified(){ const u=studentUser(); return !!(u && studentNo && stuClaim && stuClaim.uid===u.uid && stuClaimFor===studentNo); }
+function isMemberNow(){ return isTeacher || isVerified(); }
+function tabLocked(k){ return !isTeacher && accessCfg.loginOnly && !OPEN_TABS.includes(k) && !isVerified(); }
+function renderLock(){
+  const box=document.getElementById('lockRoot'); if(!box) return;
+  const u=studentUser();
+  box.innerHTML = (u && studentNo)
+    ? `<span class="big">🔑</span><b>확인 코드를 한 번 넣어 주세요</b><p>선생님께 받은 확인 코드를 넣으면 모든 탭이 열려요.</p><button class="btn" id="lockGo" style="max-width:260px;margin:0 auto">확인 코드 넣기</button>`
+    : `<span class="big">🔒</span><b>로그인해야 볼 수 있어요</b><p>공지사항과 오늘의 기분은 로그인 없이 볼 수 있어요.<br>처음이면 선생님께 받은 확인 코드로 가입하세요.</p><button class="btn" id="lockGo" style="max-width:260px;margin:0 auto">학생 로그인</button>`;
+  document.getElementById('lockGo').onclick=()=> (u&&studentNo)? openCodeModal() : document.getElementById('stuBtn').click();
+}
+function refreshLock(){
+  const t=document.querySelector('.tab.active'); if(!t) return;
+  const lockedNow=document.querySelector('[data-panel="locked"]').classList.contains('active');
+  if(lockedNow!==tabLocked(t.dataset.k)) onTabClick(t); else if(lockedNow) renderLock();
+}
+function openCodeModal(){
+  stSetMode('code'); document.getElementById('stCode').value='';
+  document.getElementById('stuModal').classList.add('show'); setTimeout(()=>document.getElementById('stCode').focus(),50);
+}
+async function claimCode(code){
+  const u=studentUser(); if(!u||!studentNo) return false;
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){ toast('확인 코드 6자리를 넣어 주세요'); return false; }
+  try{
+    await setDoc(docRef('gradeClaims',studentNo),{uid:u.uid, code, at:serverTimestamp()});
+    stuClaim={uid:u.uid, code}; stuClaimFor=studentNo;
+    return true;
+  }catch(e){ return false; }
+}
+function startClaimListener(){
+  const u=studentUser();
+  if(!u || !studentNo){ stuClaim=null; stuClaimFor=''; return []; }
+  const forNo=studentNo;
+  return [onSnapshot(docRef('gradeClaims',forNo), s=>{
+    stuClaim = s.exists()? s.data() : null; stuClaimFor=forNo;
+    refreshStuBtn(); refreshLock(); if(typeof renderVotePanel==='function') renderVotePanel();
+    if(accessCfg.loginOnly && !isVerified() && !document.getElementById('stuModal').classList.contains('show')) openCodeModal();
+  }, err=>{ stuClaim=null; stuClaimFor=forNo; refreshLock(); if(typeof renderVotePanel==='function') renderVotePanel(); })];
+}
+/* ---------- 설정: 학생 로그인·확인 코드 카드 ---------- */
+function codeRoster(){
+  const m={};
+  (typeof sortedMerit==='function'? sortedMerit():[]).forEach(x=>{ const no=String(x.studentNo); m[no]={no,name:x.name||''}; });
+  gradeDocs.forEach(d=>{ if(!m[d.id]) m[d.id]={no:d.id,name:d.name||''}; });
+  Object.keys(gradeCodes).forEach(no=>{ if(!m[no]) m[no]={no,name:gradeCodes[no].name||''}; else if(!m[no].name) m[no].name=gradeCodes[no].name||''; });
+  return Object.values(m).sort((a,b)=>gByNo(a.no,b.no));
+}
+function renderCodeCard(){
+  const box=document.getElementById('codeBox'); if(!box || !isTeacher) return;
+  const ro=codeRoster();
+  const nCode=ro.filter(r=>gradeCodes[r.no]).length, nOk=ro.filter(r=>gClaimed(r.no)).length;
+  const rows=ro.map(r=>{ const c=gradeCodes[r.no], cl=gradeClaims[r.no], ok=gClaimed(r.no);
+    return `<tr><td>${esc(r.no)}</td><td>${esc(r.name)}</td><td class="cd">${c?esc(c.code):'<span class="gr-no">-</span>'}</td>
+      <td>${ok?'<span class="gr-ok">확인 끝</span>':(cl&&c?'<span class="vt-bad">다시 넣어야 함</span>':(c?'<span class="gr-no">아직</span>':''))}</td>
+      <td style="text-align:right"><button class="sh-mini" data-cnew="${escQ(r.no)}">${c?'새 코드':'코드 만들기'}</button></td></tr>`; }).join('');
+  box.innerHTML=`
+    <label class="chk" style="font-size:14.5px;font-weight:700"><input type="checkbox" id="accLogin" ${accessCfg.loginOnly?'checked':''}/> 로그인한 학생만 보기 (공지사항·오늘의 기분만 누구나)</label>
+    <p class="hint" style="margin:2px 0 10px">켜면 로그인하지 않은 사람에게는 다른 탭의 이름만 보이고 내용은 가려져요. 이미 가입한 학생도 확인 코드를 한 번 넣어야 들어가요.</p>
+    <div class="gr-stats"><span>명단 <b>${ro.length}</b>명</span><span>확인 코드 <b>${nCode}</b>명</span><span>확인 끝 <b>${nOk}</b>명</span></div>
+    <div class="row" style="margin:12px 0 8px"><button class="btn small" id="cMakeAll" style="background:var(--c-board)">코드 없는 학생 모두 만들기</button><button class="btn small ghost" id="cPrint">코드 쪽지 인쇄</button></div>
+    ${ro.length?`<div class="dtable-wrap"><table class="gr-t"><thead><tr><th>학번</th><th>이름</th><th>확인 코드</th><th>학생</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">상벌점 탭에 학생 명단을 넣으면 여기에 학생 목록이 생겨요.</div>'}`;
+  document.getElementById('accLogin').onchange=async e=>{
+    const on=e.target.checked;
+    if(on && nCode<ro.length && !confirm(`아직 확인 코드가 없는 학생이 ${ro.length-nCode}명 있어요. 그 학생들은 코드를 받기 전까지 가입·입장을 못 해요. 켤까요?`)){ e.target.checked=false; return; }
+    try{ await setDoc(docRef('links','access'),{loginOnly:on},{merge:true}); toast(on?'로그인한 학생만 보게 했어요':'누구나 보게 했어요'); }
+    catch(err){ toast('저장하지 못했어요 (규칙을 게시했는지 확인)'); e.target.checked=!on; }
+  };
+  box.querySelectorAll('[data-cnew]').forEach(b=>b.onclick=async()=>{
+    const no=b.dataset.cnew; const r=ro.find(x=>x.no===no);
+    if(gradeCodes[no] && !confirm(`${no} 학생에게 새 코드를 만들까요? 예전 코드는 막히고, 학생은 새 코드를 다시 넣어야 들어올 수 있어요.`)) return;
+    try{ const bt=writeBatch(db); bt.set(docRef('gradeCodes',no),{code:gNewCode(), name:r?r.name:'', at:serverTimestamp()}); if(gradeClaims[no]) bt.delete(docRef('gradeClaims',no)); await bt.commit(); toast('코드를 만들었어요'); }
+    catch(e){ toast('만들지 못했어요'); }
+  });
+  document.getElementById('cMakeAll').onclick=async()=>{
+    const need=ro.filter(r=>!gradeCodes[r.no]);
+    if(!need.length) return toast('모든 학생에게 코드가 있어요');
+    try{ const bt=writeBatch(db); need.forEach(r=>bt.set(docRef('gradeCodes',r.no),{code:gNewCode(),name:r.name||'',at:serverTimestamp()})); await bt.commit(); toast(`${need.length}명 코드를 만들었어요`); }
+    catch(e){ toast('만들지 못했어요'); }
+  };
+  document.getElementById('cPrint').onclick=gPrintCodes;
+}
+
+/* =========================================================
+   학급 투표 (2026-12 추가)
+   votePolls/{pid}  투표(제목·종류·보기·뽑는 자리·명단·열림/마감/개표/공개)
+   voteTally/{pid}  보기별 표 수 합계 {total, o0, o1, …} — 누가 넣었는지는 없음
+   voteDone/{pid__학번} 투표했음 표시 {pid,no,at} — 무엇을 골랐는지는 없음
+   두 문서를 한 번에 써서(규칙이 확인) 1인 1표, 그러면서도 비밀투표
+   ========================================================= */
+const VT_MAX = 12;
+var votePolls=[], voteSel=null, voteTallies={}, voteDoneMap={}, voteMine={}, voteSubs=[], voteSubsKey='';
+var voteForm=null, votePick={}, voteStageId=null, voteReady=false;
+function vtList(){ return votePolls.filter(p=>!p.archived && (isTeacher || p.open || p.reveal)); }
+function vtCur(){ const l=vtList(); return l.find(p=>p.id===voteSel) || l[0] || null; }
+function vtDoneCount(pid){ return Object.keys(voteDoneMap[pid]||{}).length; }
+function vtRanked(p){
+  const t=voteTallies[p.id]||{};
+  return (p.options||[]).map(o=>({...o, n:+t[o.id]||0})).sort((a,b)=>b.n-a.n || gByNo(a.id.slice(1),b.id.slice(1)));
+}
+// 자리(정반장·부반장) 정하기와 동점 찾기
+function vtWinners(p){
+  const r=vtRanked(p), W=(p.seats||[]).length; const out={win:{}, tie:null};
+  if(!r.length) return out;
+  if(!W){ const top=r[0].n; if(top>0) r.filter(o=>o.n===top).forEach(o=>out.win[o.id]='1위'); return out; }
+  let i=0;
+  while(i<W && i<r.length && r[i].n>0){
+    let j=i; while(j+1<r.length && r[j+1].n===r[i].n) j++;
+    if(j>i){ // 같은 표 수끼리 자리를 나눠야 함 → 결선
+      const seats=[]; for(let k=i;k<=Math.min(j,W-1);k++) seats.push(p.seats[k]);
+      out.tie={opts:r.slice(i,j+1), seats}; break;
+    }
+    out.win[r[i].id]=p.seats[i]; i=j+1;
+  }
+  return out;
+}
+function vtResultHTML(p, big){
+  const r=vtRanked(p), max=Math.max(1,...r.map(x=>x.n)), w=vtWinners(p);
+  if(big) return `<div class="vs-res">${r.map(o=>`<div class="vs-row ${w.win[o.id]?'win':''}" data-vsn="${o.n}"><div>${esc(o.label)}${w.win[o.id]?`<span class="vs-win">${esc(w.win[o.id])}</span>`:''}</div><div class="vs-bar"><i data-w="${Math.round(o.n/max*100)}"></i></div><div class="n">${o.n}표</div></div>`).join('')}</div>`;
+  return `<div class="vt-res">${r.map(o=>`<div class="vt-row ${w.win[o.id]?'win':''}"><b title="${escQ(o.label)}">${esc(o.label)}</b><div class="vt-bar"><i style="width:${Math.round(o.n/max*100)}%"></i></div><span class="n">${o.n}표</span></div>${w.win[o.id]?`<div style="margin:-4px 0 2px"><span class="vt-tag">${esc(w.win[o.id])}</span></div>`:''}`).join('')}</div>`;
+}
+function vtSubscribe(){
+  // 학생: 열린 투표마다 내 '투표했음' 표시, 공개된 결과 / 교사: 모든 투표의 표시·표 수
+  const want=vtList().filter(p=> isTeacher || (isVerified() && (p.voters||[]).includes(String(studentNo))) || p.reveal);
+  const key=(isTeacher?'T':'S'+studentNo+(isVerified()?'v':''))+'|'+want.map(p=>p.id+(p.reveal?'r':'')).join(',');
+  if(key===voteSubsKey) return; voteSubsKey=key;
+  voteSubs.forEach(u=>u&&u()); voteSubs=[];
+  want.forEach(p=>{
+    if(isTeacher || p.reveal) voteSubs.push(onSnapshot(docRef('voteTally',p.id),s=>{ voteTallies[p.id]=s.exists()?s.data():{}; renderVotePanel(); renderVoteStage(); },()=>{}));
+    if(isTeacher) voteSubs.push(onSnapshot(query(col('voteDone'),where('pid','==',p.id)),s=>{ const m={}; s.docs.forEach(d=>m[d.data().no]=1); voteDoneMap[p.id]=m; renderVotePanel(); renderVoteStage(); },()=>{}));
+    else if(isVerified() && (p.voters||[]).includes(String(studentNo))) voteSubs.push(onSnapshot(docRef('voteDone',p.id+'__'+studentNo),s=>{ voteMine[p.id]=s.exists(); renderVotePanel(); },()=>{}));
+  });
+}
+function renderVotePanel(){
+  const root=document.getElementById('voteRoot'); if(!root || !voteReady) return;
+  vtSubscribe();
+  if(isTeacher) renderVoteTeacher(root); else renderVoteStudent(root);
+}
+/* ---------- 학생 ---------- */
+function renderVoteStudent(root){
+  const u=studentUser();
+  if(!u || !studentNo){ root.innerHTML=`<div class="card lock-card"><span class="big">🗳️</span><b>로그인하면 투표할 수 있어요</b><p>한 사람이 한 번만 투표할 수 있도록 학번으로 로그인해요.</p><button class="btn" id="vtLogin" style="max-width:260px;margin:0 auto;background:var(--c-vote)">학생 로그인</button></div>`; document.getElementById('vtLogin').onclick=()=>document.getElementById('stuBtn').click(); return; }
+  if(!isVerified()){ root.innerHTML=`<div class="card lock-card"><span class="big">🔑</span><b>확인 코드를 한 번 넣어 주세요</b><p>내 학번으로 다른 사람이 투표하지 못하게 하는 장치예요.</p><button class="btn" id="vtCode" style="max-width:260px;margin:0 auto;background:var(--c-vote)">확인 코드 넣기</button></div>`; document.getElementById('vtCode').onclick=openCodeModal; return; }
+  const list=vtList();
+  if(!list.length){ root.innerHTML=`<div class="card"><div class="empty"><span class="big">🗳️</span>지금 열린 투표가 없어요.</div></div>`; return; }
+  root.innerHTML=list.map(p=>{
+    const mine=(p.voters||[]).includes(String(studentNo));
+    const head=`<h2>${esc(p.title)}</h2><p class="sub">${p.seats&&p.seats.length?`뽑는 자리: ${esc(p.seats.join(' · '))} · `:''}${p.maxPick>1?`${p.maxPick}개까지 고르기`:'하나만 고르기'}</p>`;
+    if(!p.open){ return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="sub"><b>투표가 끝났어요.</b></p>${p.reveal?vtResultHTML(p):''}</div>`; }
+    if(!mine) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="hint">이 투표 명단에 내 학번이 없어요. 선생님께 말씀드리세요.</p></div>`;
+    if(voteMine[p.id]===undefined) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="hint">불러오는 중…</p></div>`;
+    if(voteMine[p.id]) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<div class="vt-done"><span class="big">✅</span><b>투표했어요</b><span class="hint">누구를 골랐는지는 어디에도 저장되지 않아요.</span></div>${p.reveal?vtResultHTML(p):''}</div>`;
+    const sel=votePick[p.id]||[];
+    return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}
+      <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}</button>`).join('')}</div>
+      <div style="height:14px"></div>
+      <button class="btn" data-vsend="${p.id}" style="background:var(--c-vote);padding:14px">투표하기${p.maxPick>1?` (${sel.length}/${p.maxPick})`:''}</button>
+      <p class="hint" style="text-align:center">한 번 내면 바꿀 수 없어요.</p></div>`;
+  }).join('');
+  root.querySelectorAll('[data-vo]').forEach(b=>b.onclick=()=>{
+    const p=votePolls.find(x=>x.id===b.dataset.vp); if(!p) return;
+    let sel=votePick[p.id]||[]; const o=b.dataset.vo;
+    if(sel.includes(o)) sel=sel.filter(x=>x!==o); else if((p.maxPick||1)===1) sel=[o]; else if(sel.length<p.maxPick) sel=[...sel,o]; else return toast(`${p.maxPick}개까지 고를 수 있어요`);
+    votePick[p.id]=sel; renderVotePanel();
+  });
+  root.querySelectorAll('[data-vsend]').forEach(b=>b.onclick=()=>sendVote(b.dataset.vsend, b));
+}
+async function sendVote(pid, btn){
+  const p=votePolls.find(x=>x.id===pid); if(!p) return;
+  const sel=votePick[pid]||[];
+  if(!sel.length) return toast('먼저 골라 주세요');
+  const names=sel.map(id=>((p.options||[]).find(o=>o.id===id)||{}).label).join(', ');
+  if(!confirm(`'${names}'(으)로 투표할까요?\n낸 뒤에는 바꿀 수 없어요.`)) return;
+  btn.disabled=true;
+  try{
+    const bt=writeBatch(db);
+    bt.set(docRef('voteDone',pid+'__'+studentNo),{pid, no:String(studentNo), at:serverTimestamp()});
+    const up={total:increment(sel.length)}; sel.forEach(o=>up[o]=increment(1));
+    bt.update(docRef('voteTally',pid),up);
+    await bt.commit();
+    delete votePick[pid]; voteMine[pid]=true; toast('투표했어요'); renderVotePanel();
+  }catch(e){ btn.disabled=false; toast('투표하지 못했어요. 이미 투표했거나 투표가 닫혔어요'); }
+}
+/* ---------- 교사 ---------- */
+function vtNewForm(){ return {kind:'elect', title:'', seats:'정반장, 부반장', cands:[], opts:'', maxPick:1}; }
+function renderVoteTeacher(root){
+  if(!voteForm) voteForm=vtNewForm();
+  const f=voteForm, roster=sortedMerit();
+  const formHTML=`<details class="card" id="vtFormCard" ${votePolls.filter(p=>!p.archived).length?'':'open'}><summary style="cursor:pointer;font-weight:800;font-size:16px">＋ 새 투표 만들기</summary>
+    <div class="vt-kind"><button data-vk="elect" class="${f.kind==='elect'?'on':''}">🏛️ 선거 (명단에서 후보 고르기)</button><button data-vk="pick" class="${f.kind==='pick'?'on':''}">📋 일반 투표 (보기 직접 쓰기)</button></div>
+    <label class="fld">제목</label><input type="text" id="vtTitle" maxlength="40" value="${escQ(f.title)}" placeholder="${f.kind==='elect'?'예: 2학기 학급 임원 선거':'예: 체험학습 장소 정하기'}"/>
+    ${f.kind==='elect'?`
+      <label class="fld">뽑는 자리 <span class="hint">(쉼표로 나누면 1위·2위 순서로 정해요)</span></label>
+      <div class="row" style="align-items:center;flex-wrap:nowrap"><input type="text" id="vtSeats" value="${escQ(f.seats)}" placeholder="정반장, 부반장"/><button class="sh-mini" data-vseat="반장">반장만</button><button class="sh-mini" data-vseat="정반장, 부반장">정·부반장</button></div>
+      <label class="fld">후보 (${f.cands.length}명)</label>
+      <div class="sh-pick vt-pick">${roster.map(m=>{ const no=String(m.studentNo); return `<label><input type="checkbox" class="vtCand" value="${escQ(no)}" ${f.cands.includes(no)?'checked':''}/>${esc(no)} ${esc(m.name||'')}</label>`; }).join('')||'<span class="hint">상벌점 탭에서 학생 명단을 먼저 넣어 주세요.</span>'}</div>`
+    :`
+      <label class="fld">보기 <span class="hint">(한 줄에 하나, ${VT_MAX}개까지)</span></label>
+      <textarea id="vtOpts" rows="4" placeholder="에버랜드&#10;롯데월드&#10;서울랜드">${esc(f.opts)}</textarea>
+      <label class="fld">몇 개까지 고르기</label><input type="number" id="vtMax" min="1" max="${VT_MAX}" value="${f.maxPick}" style="max-width:120px"/>`}
+    <p class="hint">투표하는 사람: 상벌점 명단 ${roster.length}명 · 누가 무엇을 골랐는지는 저장되지 않고, 표 수 합계와 '투표했음'만 남아요.</p>
+    <button class="btn" id="vtCreate" style="background:var(--c-vote)">투표 만들기</button>
+  </details>`;
+  const list=vtList(), p=vtCur();
+  let main='';
+  if(p){
+    const N=(p.voters||[]).length, done=vtDoneCount(p.id), t=voteTallies[p.id]||{};
+    const total=+t.total||0;
+    const check = (p.maxPick||1)===1 ? (total===done) : (total>=done && total<=done*(p.maxPick||1));
+    const w=vtWinners(p);
+    main=`<div class="vt-pills">${list.map(x=>`<button class="vt-pill ${x.id===p.id?'on':''}" data-vsel="${x.id}">${esc(x.title)}<span class="st ${x.open?'open':''}">${x.open?'투표 중':(x.counted?'개표 끝':'마감')}</span></button>`).join('')}</div>
+    <div class="card" style="border-top:4px solid var(--c-vote)">
+      <h2>${esc(p.title)}</h2>
+      <p class="sub">${p.kind==='elect'?`후보 ${(p.options||[]).length}명`:`보기 ${(p.options||[]).length}개`}${p.seats&&p.seats.length?` · 자리: ${esc(p.seats.join(' · '))}`:''} · ${(p.maxPick||1)>1?`${p.maxPick}개까지`:'하나만'}${p.runoffOf?' · 결선 투표':''}</p>
+      <div class="vt-meter"><i style="width:${N?Math.round(done/N*100):0}%"></i></div>
+      <p class="sub" style="margin:0"><b>${done}</b> / ${N}명 투표 ${p.open?'· 투표하는 중에는 결과를 보여 주지 않아요':''}</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button class="btn small" id="vtStage" style="background:var(--c-vote);flex:0 0 auto">📺 화면에 띄우기</button>
+        ${p.open?`<button class="btn small ghost" id="vtClose" style="flex:0 0 auto">마감하기</button>`:`<button class="btn small ghost" id="vtReopen" style="flex:0 0 auto">다시 열기</button>`}
+        ${!p.open&&!p.counted?`<button class="btn small" id="vtCount" style="background:#e0902f;flex:0 0 auto">개표하기</button>`:''}
+        ${p.counted?`<button class="btn small ghost" id="vtReveal" style="flex:0 0 auto">${p.reveal?'학생 화면에서 결과 숨기기':'학생에게 결과 보여 주기'}</button><button class="btn small ghost" id="vtPrint" style="flex:0 0 auto">결과 인쇄</button>`:''}
+        <button class="btn small ghost" id="vtCopy" style="flex:0 0 auto">학생 주소 복사</button>
+        <button class="btn small ghost" id="vtDel" style="--accent:var(--danger);color:var(--danger);flex:0 0 auto">지우기</button>
+      </div>
+      <div class="vt-seats">${(p.roster||[]).map(r=>`<div class="vt-seat ${(voteDoneMap[p.id]||{})[r.no]?'on':''}">${esc(r.name||r.no)}<small>${esc(r.no)}</small></div>`).join('')}</div>
+      ${p.counted?`<hr class="soft"/><h2 style="margin-top:6px">결과</h2>${vtResultHTML(p)}
+        <p class="${check?'vt-ok':'vt-bad'}" style="margin-top:10px">${check?`✓ 표 수 확인: 투표한 ${done}명 · ${total}표`:`⚠ 표 수가 맞지 않아요: 투표한 ${done}명 · ${total}표`}</p>
+        ${w.tie?`<div class="gr-warn">동점이에요: ${w.tie.opts.map(o=>esc(o.label)).join(', ')} (${w.tie.opts[0].n}표). <b>${esc(w.tie.seats.join(' · '))}</b> 자리를 정하려면 결선 투표를 하세요. <button class="sh-mini" id="vtRunoff">동점자끼리 결선 투표 만들기</button></div>`:''}`:''}
+    </div>`;
+  } else main=`<div class="card"><div class="empty"><span class="big">🗳️</span>위에서 첫 투표를 만들어 보세요.</div></div>`;
+  const keepOpen=document.getElementById('vtFormCard')?.open;
+  root.innerHTML=formHTML+main;
+  if(keepOpen!==undefined) document.getElementById('vtFormCard').open=keepOpen;
+  bindVoteTeacher(p);
+}
+function vtSaveForm(){
+  const g=id=>document.getElementById(id);
+  if(g('vtTitle')) voteForm.title=g('vtTitle').value;
+  if(g('vtSeats')) voteForm.seats=g('vtSeats').value;
+  if(g('vtOpts')) voteForm.opts=g('vtOpts').value;
+  if(g('vtMax')) voteForm.maxPick=Math.max(1,Math.min(VT_MAX,parseInt(g('vtMax').value,10)||1));
+}
+function bindVoteTeacher(p){
+  const root=document.getElementById('voteRoot'), g=id=>document.getElementById(id);
+  root.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{ vtSaveForm(); voteForm.kind=b.dataset.vk; renderVotePanel(); });
+  root.querySelectorAll('[data-vseat]').forEach(b=>b.onclick=()=>{ g('vtSeats').value=b.dataset.vseat; });
+  root.querySelectorAll('.vtCand').forEach(c=>c.onchange=()=>{ vtSaveForm(); voteForm.cands=c.checked?[...new Set([...voteForm.cands,c.value])]:voteForm.cands.filter(x=>x!==c.value); renderVotePanel(); });
+  g('vtCreate').onclick=createPoll;
+  root.querySelectorAll('[data-vsel]').forEach(b=>b.onclick=()=>{ voteSel=b.dataset.vsel; renderVotePanel(); });
+  if(!p) return;
+  g('vtStage').onclick=()=>openVoteStage(p.id);
+  if(g('vtClose')) g('vtClose').onclick=async()=>{ if(!confirm('투표를 마감할까요? 아직 안 한 학생은 더 투표할 수 없어요.')) return; await updateDoc(docRef('votePolls',p.id),{open:false}); };
+  if(g('vtReopen')) g('vtReopen').onclick=async()=>{ await updateDoc(docRef('votePolls',p.id),{open:true, counted:false, reveal:false}); };
+  if(g('vtCount')) g('vtCount').onclick=async()=>{ await updateDoc(docRef('votePolls',p.id),{counted:true}); openVoteStage(p.id); };
+  if(g('vtReveal')) g('vtReveal').onclick=async()=>{ await updateDoc(docRef('votePolls',p.id),{reveal:!p.reveal}); toast(p.reveal?'결과를 숨겼어요':'학생도 결과를 볼 수 있어요'); };
+  if(g('vtPrint')) g('vtPrint').onclick=()=>printVote(p);
+  g('vtCopy').onclick=async()=>{ const u=voteUrl(); try{ await navigator.clipboard.writeText(u); toast('주소를 복사했어요'); }catch(e){ prompt('이 주소를 복사하세요',u); } };
+  g('vtDel').onclick=()=>deletePoll(p);
+  if(g('vtRunoff')) g('vtRunoff').onclick=()=>createRunoff(p);
+}
+function voteUrl(){ return location.origin+location.pathname+'?class='+encodeURIComponent(classId)+'&tab=vote'; }
+async function writePoll(data){
+  const pid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const tally={total:0}; data.options.forEach(o=>tally[o.id]=0);
+  const bt=writeBatch(db);
+  bt.set(docRef('votePolls',pid),{...data, open:true, counted:false, reveal:false, archived:false, createdAt:serverTimestamp()});
+  bt.set(docRef('voteTally',pid),tally);
+  await bt.commit();
+  voteSel=pid; return pid;
+}
+function vtRosterNow(){ return sortedMerit().map(m=>({no:String(m.studentNo),name:m.name||''})); }
+async function createPoll(){
+  vtSaveForm(); const f=voteForm;
+  const title=f.title.trim(); if(!title) return toast('제목을 적어 주세요');
+  const roster=vtRosterNow(); if(!roster.length) return toast('상벌점 탭에서 학생 명단을 먼저 넣어 주세요');
+  let options, seats=[], maxPick=1;
+  if(f.kind==='elect'){
+    const c=roster.filter(r=>f.cands.includes(r.no));
+    if(c.length<1) return toast('후보를 골라 주세요');
+    if(c.length>VT_MAX) return toast(`후보는 ${VT_MAX}명까지예요`);
+    options=c.map((r,i)=>({id:'o'+i,label:r.name||r.no,no:r.no}));
+    seats=f.seats.split(/[,，·]/).map(s=>s.trim()).filter(Boolean).slice(0,VT_MAX);
+  } else {
+    const lines=f.opts.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(lines.length<2) return toast('보기를 두 개 이상 적어 주세요');
+    if(lines.length>VT_MAX) return toast(`보기는 ${VT_MAX}개까지예요`);
+    options=lines.map((l,i)=>({id:'o'+i,label:l.slice(0,30),no:''}));
+    maxPick=Math.min(f.maxPick||1, options.length);
+  }
+  try{
+    await writePoll({title:title.slice(0,40), kind:f.kind, options, seats, maxPick, roster, voters:roster.map(r=>r.no), runoffOf:''});
+    voteForm=vtNewForm(); toast('투표를 열었어요'); const fc=document.getElementById('vtFormCard'); if(fc) fc.open=false; renderVotePanel();
+  }catch(e){ toast('만들지 못했어요 (규칙을 게시했는지 확인)'); }
+}
+async function createRunoff(p){
+  const w=vtWinners(p); if(!w.tie) return;
+  if(!confirm(`${w.tie.opts.map(o=>o.label).join(', ')} 끼리 결선 투표를 열까요?`)) return;
+  try{
+    await writePoll({title:(p.title+' 결선').slice(0,40), kind:p.kind, options:w.tie.opts.map((o,i)=>({id:'o'+i,label:o.label,no:o.no||''})), seats:w.tie.seats, maxPick:1, roster:p.roster||[], voters:p.voters||[], runoffOf:p.id});
+    toast('결선 투표를 열었어요'); renderVotePanel();
+  }catch(e){ toast('만들지 못했어요'); }
+}
+async function deletePoll(p){
+  if(!confirm(`'${p.title}' 투표를 지울까요? 표 수와 투표 기록이 모두 지워지고 되돌릴 수 없어요.`)) return;
+  try{
+    const ds=await getDocs(query(col('voteDone'),where('pid','==',p.id)));
+    let bt=writeBatch(db), k=0;
+    for(const d of ds.docs){ bt.delete(d.ref); if(++k>=400){ await bt.commit(); bt=writeBatch(db); k=0; } }
+    bt.delete(docRef('voteTally',p.id)); bt.delete(docRef('votePolls',p.id)); await bt.commit();
+    voteSel=null; toast('지웠어요');
+  }catch(e){ toast('지우지 못했어요'); }
+}
+function printVote(p){
+  const r=vtRanked(p), w=vtWinners(p), t=voteTallies[p.id]||{}, max=Math.max(1,...r.map(x=>x.n));
+  const d=new Date();
+  const inner=`<div class="page"><div class="phead">${esc(classTitle?classTitle(classId):classId)} · ${esc(p.title)}</div>
+    <p style="font-size:13px;color:#555">${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. · 투표 ${vtDoneCount(p.id)} / ${(p.voters||[]).length}명 · 총 ${+t.total||0}표</p>
+    <table><thead><tr><th style="width:40px">순위</th><th>${p.kind==='elect'?'후보':'보기'}</th><th style="width:45%">득표</th><th style="width:60px">표</th></tr></thead><tbody>
+    ${r.map((o,i)=>`<tr><td>${i+1}</td><td><b>${esc(o.label)}</b>${w.win[o.id]?` <span style="background:#fff3c4;border-radius:4px;padding:0 5px;font-size:12px">${esc(w.win[o.id])}</span>`:''}</td><td><div style="height:14px;background:#2fb36f;width:${Math.round(o.n/max*100)}%;border-radius:3px"></div></td><td>${o.n}</td></tr>`).join('')}
+    </tbody></table>${w.tie?`<p style="font-size:13px;margin-top:12px">동점: ${w.tie.opts.map(o=>esc(o.label)).join(', ')} — 결선 투표로 정함</p>`:''}
+    <p style="font-size:11px;color:#888;margin-top:18px">비밀투표: 누가 누구를 골랐는지는 저장되지 않았습니다.</p></div>`;
+  printHtml(`투표결과_${p.title}`, inner);
+}
+/* ---------- 프로젝터 화면 ---------- */
+function openVoteStage(pid){ voteStageId=pid; document.getElementById('voteStage').classList.add('show'); document.body.style.overflow='hidden'; renderVoteStage(true); }
+function closeVoteStage(){ voteStageId=null; document.getElementById('voteStage').classList.remove('show'); document.body.style.overflow=''; }
+function renderVoteStage(fresh){
+  const box=document.getElementById('voteStage'); if(!box || !voteStageId) return;
+  const p=votePolls.find(x=>x.id===voteStageId); if(!p){ closeVoteStage(); return; }
+  const N=(p.voters||[]).length, done=vtDoneCount(p.id), dm=voteDoneMap[p.id]||{};
+  const mode=p.counted?'res':'board';
+  if(!fresh && box.dataset.mode===mode && mode==='board' && box.dataset.pid===p.id && box.dataset.open===String(!!p.open)){
+    // 자리 색과 숫자만 바꾸기 (깜빡임 없이)
+    box.querySelectorAll('[data-vsno]').forEach(el=>el.classList.toggle('on',!!dm[el.dataset.vsno]));
+    const c=box.querySelector('#vsDone'); if(c) c.textContent=done; return;
+  }
+  if(!fresh && box.dataset.mode==='res' && mode==='res' && box.dataset.pid===p.id) return;
+  box.dataset.mode=mode; box.dataset.pid=p.id; box.dataset.open=String(!!p.open);
+  box.innerHTML=`<div class="vs-top">
+      <div><div class="vs-title">${esc(p.title)}</div><div class="vs-sub">${mode==='res'?'개표 결과':(p.open?'게시판 → 투표 탭에서 투표하세요 · 누가 누구를 골랐는지는 저장되지 않아요':'투표가 마감됐어요')}${p.seats&&p.seats.length?' · '+esc(p.seats.join(' · ')):''}</div></div>
+      <div class="vs-count"><b id="vsDone">${done}</b><span> / ${N}명</span></div>
+      ${mode==='board'&&p.open?`<div class="vs-qr">${moodQrSvg(voteUrl(),132)}</div>`:''}
+    </div>
+    ${mode==='board'?`<div class="vs-board">${(p.roster||[]).map(r=>`<div class="vs-seat ${dm[r.no]?'on':''}" data-vsno="${escQ(r.no)}">${esc(r.name||r.no)}<small>${esc(r.no)}</small></div>`).join('')}</div>`:vtResultHTML(p,true)}
+    <div class="vs-foot">
+      ${p.open?`<button id="vsClose">마감하기</button>`:''}
+      ${!p.open&&!p.counted?`<button class="go" id="vsCount">개표하기</button>`:''}
+      <button id="vsExit">닫기 ✕</button>
+    </div>`;
+  const g=id=>document.getElementById(id);
+  g('vsExit').onclick=closeVoteStage;
+  if(g('vsClose')) g('vsClose').onclick=async()=>{ if(confirm('투표를 마감할까요?')) await updateDoc(docRef('votePolls',p.id),{open:false}); };
+  if(g('vsCount')) g('vsCount').onclick=async()=>{ await updateDoc(docRef('votePolls',p.id),{counted:true}); };
+  if(mode==='res'){
+    // 표가 적은 것부터 하나씩 막대가 올라가요
+    const rows=[...box.querySelectorAll('.vs-row')].reverse();
+    rows.forEach((row,i)=>setTimeout(()=>{ row.classList.add('go'); const bar=row.querySelector('.vs-bar i'); bar.style.width=bar.dataset.w+'%'; }, 400+i*900));
+  }
+}
+function startVoteListeners(){
+  return [onSnapshot(query(col('votePolls'),orderBy('createdAt','desc')),s=>{
+    votePolls=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderVotePanel(); renderVoteStage();
+  },()=>{ votePolls=[]; renderVotePanel(); })];
+}
+voteReady=true;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && voteStageId) closeVoteStage(); });
+
 /* ===== 실시간 구독 ===== */
 let unsubs=[];
 function startListeners(){
@@ -5326,6 +5777,10 @@ function startListeners(){
     renderNotices(s.docs.map(d=>({id:d.id,...d.data()})));
   }));
   unsubs.push(...startGradeListeners());
+  unsubs.push(...startClaimListener());
+  unsubs.push(onSnapshot(docRef('links','access'),s=>{ accessCfg={loginOnly:!!(s.exists()&&s.data().loginOnly)}; refreshLock(); renderCodeCard();
+    if(accessCfg.loginOnly && studentUser() && studentNo && stuClaimFor===studentNo && !isVerified() && !document.getElementById('stuModal').classList.contains('show')) openCodeModal(); }, err=>{}));
+  unsubs.push(...startVoteListeners());
   unsubs.push(onSnapshot(docRef('links','tabs'),s=>{ const d=s.exists()?s.data():{}; hiddenTabs=d.hidden||[]; tabOrder=d.order||[]; removedTabs=d.removed||[]; customTabs=d.custom||[]; applyHiddenTabs(); renderAllLibTabs(); }, err=>{}));
   unsubs.push(onSnapshot(query(col('events'),orderBy('date','asc')),s=>{
     renderDday(s.docs.map(d=>({id:d.id,...d.data()})));
@@ -5358,7 +5813,7 @@ function startListeners(){
   }, err=>{ }));
   unsubs.push(onSnapshot(query(col('meritPoints'),orderBy('studentNo','asc')),s=>{
     allMerit = s.docs.map(d=>({id:d.id,...d.data()}));
-    renderMeritPanel();
+    renderMeritPanel(); renderCodeCard(); if(isTeacher) renderVotePanel();
   }, err=>{ }));
   unsubs.push(onSnapshot(docRef('meritMeta','info'),s=>{
     meritLastUpdated = s.exists() ? (s.data().lastUpdated||'') : '';
@@ -5388,16 +5843,22 @@ async function studentLogin(no, pw){
     toast('로그인 실패 — 학번/비밀번호 확인 (처음이면 가입)');
   }
 }
-async function studentSignup(no, name, pw){
+async function studentSignup(no, name, pw, code){
   if(!auth) return toast('연결 중이에요. 잠시 후 다시 시도하세요');
   if(!classId) return toast('학급 코드를 먼저 입력하세요');
-  if(!no || !name || !pw) return toast('학번·이름·비밀번호를 모두 입력하세요');
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!no || !name || !pw || !code) return toast('학번·이름·확인 코드·비밀번호를 모두 입력하세요');
+  if(code.length!==6) return toast('확인 코드는 6자리예요');
   if(pw.length < 6) return toast('비밀번호는 6자 이상이어야 해요');
   try{
     await createUserWithEmailAndPassword(auth, studentEmail(no), pw);
     studentName = name;
-    if(auth.currentUser){
-      try{ await setDoc(docRef('reportStudents', auth.currentUser.uid), {studentNo:no, name, updatedAt:serverTimestamp()}, {merge:true}); }catch(e){}
+    const u=auth.currentUser;
+    if(u){
+      // 확인 코드가 맞아야 가입이 끝나요. 틀리면 방금 만든 계정을 지워요(학번을 다른 사람이 차지하지 못하게)
+      try{ await setDoc(docRef('gradeClaims', no), {uid:u.uid, code, at:serverTimestamp()}); stuClaim={uid:u.uid,code}; stuClaimFor=no; }
+      catch(e){ try{ await deleteUser(u); }catch(_){ try{ await signOut(auth); }catch(__){} } studentName=''; return toast('확인 코드가 맞지 않아요. 선생님께 받은 쪽지를 확인하세요'); }
+      try{ await setDoc(docRef('reportStudents', u.uid), {studentNo:no, name, updatedAt:serverTimestamp()}, {merge:true}); }catch(e){}
     }
   }catch(e){
     if(e && e.code==='auth/email-already-in-use') toast('이미 가입된 학번이에요. 로그인하세요');
@@ -5420,20 +5881,33 @@ function refreshStuBtn(){
 }
 function stSetMode(m){
   stMode=m;
-  document.getElementById('stTitle').textContent = m==='login'?'학생 로그인':'처음 가입하기';
-  document.getElementById('stNameWrap').style.display = m==='login'?'none':'';
-  document.getElementById('stGo').textContent = m==='login'?'로그인':'가입하고 로그인';
-  document.getElementById('stSwitch').textContent = m==='login'?'처음이에요 → 가입하기':'이미 가입했어요 → 로그인';
+  const g=id=>document.getElementById(id);
+  g('stTitle').textContent = m==='login'?'학생 로그인':(m==='signup'?'처음 가입하기':'확인 코드 넣기');
+  g('stSub').textContent = m==='login'?'한 번 로그인하면 게시판 모든 탭(보고서·칭찬샤워·신문·성적·투표)에 그대로 적용돼요.'
+    :(m==='signup'?'선생님께 받은 확인 코드가 있어야 가입할 수 있어요. 비밀번호는 내가 새로 정해요.':`${studentNo} ${studentName||''} — 선생님께 받은 확인 코드를 한 번만 넣으면 돼요. 다른 사람이 내 학번을 쓰지 못하게 하는 장치예요.`);
+  g('stNo').style.display = m==='code'?'none':'';
+  g('stNameWrap').style.display = m==='signup'?'':'none';
+  g('stCodeWrap').style.display = m==='login'?'none':'';
+  g('stPwWrap').style.display = m==='code'?'none':'';
+  g('stGo').textContent = m==='login'?'로그인':(m==='signup'?'가입하고 로그인':'확인');
+  g('stSwitch').textContent = m==='login'?'처음이에요 → 가입하기':(m==='signup'?'이미 가입했어요 → 로그인':'다른 학번이에요 → 로그아웃');
 }
 document.getElementById('stuBtn').onclick=()=>{
   if(studentUser() && studentNo){ if(confirm(`${studentNo} ${studentName||''} 로그아웃할까요?`)) studentLogout(); return; }
   stSetMode('login'); document.getElementById('stPw').value='';
   document.getElementById('stuModal').classList.add('show'); setTimeout(()=>document.getElementById('stNo').focus(),50);
 };
-document.getElementById('stSwitch').onclick=e=>{ e.preventDefault(); stSetMode(stMode==='login'?'signup':'login'); };
+document.getElementById('stSwitch').onclick=e=>{ e.preventDefault(); if(stMode==='code'){ studentLogout(); stSetMode('login'); return; } stSetMode(stMode==='login'?'signup':'login'); };
+document.getElementById('stCode').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''); });
 document.getElementById('stGo').onclick=async()=>{
-  const no=document.getElementById('stNo').value.trim(), pw=document.getElementById('stPw').value, nm=document.getElementById('stName').value.trim();
-  if(stMode==='login') await studentLogin(no,pw); else await studentSignup(no,nm,pw);
+  const no=document.getElementById('stNo').value.trim(), pw=document.getElementById('stPw').value, nm=document.getElementById('stName').value.trim(), cd=document.getElementById('stCode').value.trim();
+  if(stMode==='code'){
+    const b=document.getElementById('stGo'); b.disabled=true;
+    const ok=await claimCode(cd); b.disabled=false;
+    if(!ok) return toast('코드가 맞지 않아요. 선생님께 확인하세요');
+    document.getElementById('stuModal').classList.remove('show'); toast('확인됐어요'); startListeners(); refreshLock(); return;
+  }
+  if(stMode==='login') await studentLogin(no,pw); else await studentSignup(no,nm,pw,cd);
   if(studentUser()){ document.getElementById('stuModal').classList.remove('show'); document.getElementById('stPw').value=''; refreshStuBtn(); toast('로그인했어요'); }
 };
 
@@ -6402,7 +6876,8 @@ const BACKUP_COLS = [
   ['moodSessions','오늘의 기분 질문'],['moodAnswers','오늘의 기분 응답'],['moodMeta','오늘의 기분 띄운 질문'],
   ['newsIssues','신문 호'],['newsArticles','신문 기사'],['newsPhotos','신문 사진'],
   ['tabItems','자료 탭 글'],['files','첨부 파일 정보'],['fileChunks','첨부 파일 내용'],['books','전자책 정보'],['bookPages','전자책 쪽'],
-  ['grades','성적'],['gradeCodes','성적 확인 코드'],['gradeClaims','성적 학생 확인']
+  ['grades','성적'],['gradeCodes','확인 코드'],['gradeClaims','학생 확인'],
+  ['votePolls','투표'],['voteTally','투표 표 수'],['voteDone','투표했음 표시']
 ];
 function bkEncode(v){
   if(v===null||v===undefined) return v;
@@ -6477,6 +6952,8 @@ function bkText(name,d){
   if(name==='fileChunks') return `조각 ${s(d.fid)} #${s(d.i)}`;
   if(name==='books') return `📖 ${s(d.name)} · ${s(d.pages)}쪽`;
   if(name==='bookPages') return `전자책 ${s(d.bid)} ${(+d.i||0)+1}쪽`;
+  if(name==='votePolls') return `${s(d.title)} · ${(d.options||[]).map(o=>s(o.label)).join(', ')}`;
+  if(name==='voteDone') return `${s(d.no)} 투표함`;
   if(name==='tabItems') return `${s(d.title)} ${d.note?'· '+s(d.note).slice(0,60):''}`;
   const j=JSON.stringify(d); return `<span style="font-size:12px;color:var(--ink-soft)">${esc(j.length>220?j.slice(0,220)+'…':j)}</span>`;
 }
@@ -6533,7 +7010,7 @@ async function loadFirebase(){
     ({ initializeApp } = appMod);
     ({ getFirestore, collection, addDoc, onSnapshot, query, orderBy, where,
        doc, setDoc, getDoc, updateDoc, serverTimestamp, deleteDoc, increment, getDocs, writeBatch, Timestamp, collectionGroup } = fs);
-    ({ getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = au);
+    ({ getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, deleteUser } = au);
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
     auth = getAuth(app);
@@ -6580,11 +7057,13 @@ function enterToClick(inputIds, btnId){
   });
 }
 enterToClick(['classInput'],'classSave');
-enterToClick(['stNo','stName','stPw'],'stGo');
+enterToClick(['stNo','stName','stCode','stPw'],'stGo');
 enterToClick(['emailInput','pwInput'],'loginBtn');
 enterToClick(['dLabel','dDate','dEnd'],'dAdd');
 
 loadFirebase();
+// ?tab=vote 처럼 주소로 탭 바로 열기 (투표 QR)
+(function(){ const k=params.get('tab'); const t=k && document.querySelector(`.tab[data-k="${k}"]`); if(t) t.click(); })();
 </script>
 
 </body>

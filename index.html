@@ -487,6 +487,7 @@
   .vt-row .n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
   .vt-tag{display:inline-block;font-size:11px;font-weight:800;background:#fff3c4;color:#7a5410;border-radius:6px;padding:1px 6px;margin-left:6px}
   .vt-ok{color:#1f7a45;font-weight:700;font-size:13px}
+  .vt-who{color:var(--danger);font-weight:700;font-size:13px;white-space:nowrap}
   .vt-bad{color:var(--danger);font-weight:700;font-size:13px}
   .vt-cands{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .vt-c{background:#fff;border:2px solid var(--line-strong);border-radius:14px;padding:16px 10px;text-align:center;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;line-height:1.3}
@@ -5512,7 +5513,7 @@ function renderCodeCard(){
 var VT_MAX = 12;
 var votePolls=[], voteSel=null, voteTallies={}, voteDoneMap={}, voteMine={}, voteSubs=[], voteSubsKey='';
 var voteForm=null, votePick={}, voteStageId=null, voteReady=false;
-var voteCheerTxt={}, voteCheers={}, voteMyCheers=[];
+var voteCheerTxt={}, voteCheers={}, voteMyCheers=[], vtWho={};
 // 응원 메시지: 비속어는 보내기 전에 막아요(선생님이 한 번 더 걸러서 후보에게 보내요)
 var VT_BAD=/(시\s*발|씨\s*발|ㅅ\s*ㅂ|ㅆ\s*ㅂ|병\s*신|ㅂ\s*ㅅ|개\s*새|개\s*색|새\s*끼|좆|존\s*나|졸\s*라|ㅈ\s*ㄴ|지\s*랄|ㅈ\s*ㄹ|미\s*친|꺼\s*져|닥\s*쳐|엿\s*먹|싸\s*가|애\s*미|애\s*비|느\s*금|fuck|shit|bitch)/i;
 function vtCheerOn(p){ return p.kind==='elect' && !!p.cheer; }
@@ -5583,7 +5584,7 @@ function renderVoteStudent(root){
     const sel=votePick[p.id]||[];
     return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}
       <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${o.mate?`<span class="vt-no">${esc(o.label.split(' ').slice(0,2).join(' '))}</span>${o.mate.map(m=>`<span class="vt-mate"><em>${esc(m.role)}</em>${esc(m.name)}</span>`).join('')}`:`${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}`}</button>`).join('')}</div>
-      ${vtCheerOn(p)&&sel.length?`<label class="fld" style="margin-top:14px">💌 ${esc(vtPickName(p,sel[0]))}에게 응원 한마디</label><textarea class="vt-cheer" data-vcheer="${p.id}" maxlength="80" rows="2" placeholder="예: 우리 반을 위해 열심히 해 줘! 응원할게">${esc(voteCheerTxt[p.id]||'')}</textarea><p class="hint" style="margin:2px 0 0">80자까지 · 이름은 남지 않아요 · 선생님이 확인한 뒤 후보에게 전해져요</p>`:''}
+      ${vtCheerOn(p)&&sel.length?`<label class="fld" style="margin-top:14px">💌 ${esc(vtPickName(p,sel[0]))}에게 응원 한마디</label><textarea class="vt-cheer" data-vcheer="${p.id}" maxlength="80" rows="2" placeholder="예: 우리 반을 위해 열심히 해 줘! 응원할게">${esc(voteCheerTxt[p.id]||'')}</textarea><p class="hint" style="margin:2px 0 0">80자까지 · 후보와 친구들에게 이름은 안 보여요 · 선생님이 확인한 뒤 후보에게 전해져요 · 나쁜 말을 쓰면 선생님이 누가 썼는지 확인할 수 있어요</p>`:''}
       <div style="height:14px"></div>
       <button class="btn" data-vsend="${p.id}" style="background:var(--c-vote);padding:14px">투표하기${p.maxPick>1?` (${sel.length}/${p.maxPick})`:''}</button>
       <p class="hint" style="text-align:center">한 번 내면 바꿀 수 없어요.</p></div>`;
@@ -5621,8 +5622,8 @@ async function sendVote(pid, btn){
     bt.set(docRef('voteDone',pid+'__'+studentNo),{pid, no:String(studentNo), at:serverTimestamp()});
     const up={total:increment(sel.length)}; sel.forEach(o=>up[o]=increment(1));
     bt.update(docRef('voteTally',pid),up);
-    // 응원 메시지: 쓴 사람은 남기지 않아요. 무작위 이름, 시간 없음
-    if(cheer) bt.set(doc(col('voteCheers')),{pid, to:sel[0], text:cheer, toNos:[], hidden:false});
+    // 응원 메시지: 메시지에는 쓴 사람 없음(무작위 이름, 시간 없음). 쓴 학번은 교사만 읽는 voteCheerFrom에 따로
+    if(cheer){ const cr=doc(col('voteCheers')); bt.set(cr,{pid, to:sel[0], text:cheer, toNos:[], hidden:false}); bt.set(docRef('voteCheerFrom',cr.id),{pid, no:String(studentNo)}); }
     await bt.commit();
     delete voteCheerTxt[pid];
     delete votePick[pid]; voteMine[pid]=true; toast('투표했어요'); renderVotePanel();
@@ -5704,10 +5705,10 @@ function vtCheerAdminHTML(p){
   const sent=cs.filter(c=>(c.toNos||[]).length).length, bad=cs.filter(c=>c.hidden).length, wait=cs.length-sent-bad;
   const groups=(p.options||[]).map(o=>({o, list:cs.filter(c=>c.to===o.id)})).filter(g=>g.list.length);
   return `<details class="vt-cheers" id="vtCheers_${p.id}" ${document.getElementById('vtCheers_'+p.id)?.open?'open':''}><summary>💌 응원 메시지 ${cs.length}개 <span class="hint">· 후보에게 보냄 ${sent} · 숨김 ${bad} · 확인 전 ${wait}</span></summary>
-    <p class="hint" style="margin:6px 0">선생님만 보는 화면이에요(프로젝터 화면에는 나오지 않아요). 쓴 학생 이름은 저장되지 않아요. '보내기'를 누른 메시지만 그 후보 학생의 투표 탭에 보여요.</p>
+    <p class="hint" style="margin:6px 0">선생님만 보는 화면이에요(프로젝터 화면에는 나오지 않아요). '보내기'를 누른 메시지만 그 후보 학생의 투표 탭에 보여요. 나쁜 말이 있으면 먼저 '숨기기'를 누르세요. 숨긴 메시지에만 '누가 썼나' 버튼이 생겨요.</p>
     <div class="row" style="margin-bottom:8px">${wait?`<button class="btn small" data-vcall="${p.id}" style="background:var(--c-vote);flex:0 0 auto">확인 전 ${wait}개 모두 보내기</button>`:''}${cs.length?`<button class="btn small ghost" data-vcprint="${p.id}" style="flex:0 0 auto">후보별 인쇄</button>`:''}</div>
     ${groups.map(g=>`<div class="vt-cg"><b>${esc(vtPickName(p,g.o.id))}</b> <span class="hint">${g.list.length}개</span>${g.list.map(c=>{ const st=c.hidden?'hid':((c.toNos||[]).length?'sent':''); const flag=VT_BAD.test(vtClean(c.text));
-      return `<div class="vt-cm ${st}"><span class="t">${flag?'⚠ ':''}${esc(c.text)}</span>${st==='sent'?'<span class="vt-ok">보냄</span>':''}${st==='hid'?'<span class="hint">숨김</span>':''}
+      return `<div class="vt-cm ${st}"><span class="t">${flag?'⚠ ':''}${esc(c.text)}</span>${st==='sent'?'<span class="vt-ok">보냄</span>':''}${st==='hid'?(vtWho[c.id]?`<span class="vt-who">✍ ${esc(vtWho[c.id])}</span>`:`<span class="hint">숨김</span><button class="sh-mini" data-vcwho="${c.id}" data-vcp="${p.id}">누가 썼나</button>`):''}
         ${st!=='sent'?`<button class="sh-mini" data-vcsend="${c.id}" data-vcp="${p.id}">보내기</button>`:''}${st!=='hid'?`<button class="sh-mini" data-vchide="${c.id}" style="color:var(--danger)">숨기기</button>`:''}</div>`; }).join('')}</div>`).join('')||'<p class="hint">아직 메시지가 없어요.</p>'}
   </details>`;
 }
@@ -5739,6 +5740,12 @@ function bindVoteTeacher(p){
     const flagged=w.filter(c=>VT_BAD.test(vtClean(c.text)));
     if(!confirm(`확인 전 메시지 ${w.length}개를 후보에게 보낼까요?${flagged.length?`\n⚠ 표시된 ${flagged.length}개는 빼고 보내요.`:''}`)) return;
     const bt=writeBatch(db); w.filter(c=>!flagged.includes(c)).forEach(c=>bt.update(docRef('voteCheers',c.id),{toNos:vtOptNos(pp,c.to)})); await bt.commit(); toast('후보에게 보냈어요'); });
+  root.querySelectorAll('[data-vcwho]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('이 메시지를 쓴 학생을 확인할까요?\n그 학생이 누구에게 투표했는지도 알게 돼요. 비속어 확인이 필요할 때만 눌러 주세요.')) return;
+    try{ const d=await getDoc(docRef('voteCheerFrom',b.dataset.vcwho)); if(!d.exists()){ toast('쓴 학생 기록이 없어요'); return; }
+      const no=String(d.data().no); const pp=votePolls.find(x=>x.id===b.dataset.vcp)||{}; const st=[...(pp.roster||[]),...sortedMerit().map(m=>({no:String(m.studentNo),name:m.name||''}))].find(x=>String(x.no)===no);
+      vtWho[b.dataset.vcwho]=no+(st&&st.name?' '+st.name:''); renderVotePanel();
+    }catch(e){ toast('확인하지 못했어요'); } });
   root.querySelectorAll('[data-vcprint]').forEach(b=>b.onclick=()=>printCheers(votePolls.find(x=>x.id===b.dataset.vcprint)));
   if(!p) return;
   g('vtStage').onclick=()=>openVoteStage(p.id);
@@ -5807,6 +5814,7 @@ async function deletePoll(p){
   try{
     const ds=await getDocs(query(col('voteDone'),where('pid','==',p.id)));
     const cs=await getDocs(query(col('voteCheers'),where('pid','==',p.id))); cs.docs.forEach(d=>ds.docs.push(d));
+    const cf=await getDocs(query(col('voteCheerFrom'),where('pid','==',p.id))); cf.docs.forEach(d=>ds.docs.push(d));
     let bt=writeBatch(db), k=0;
     for(const d of ds.docs){ bt.delete(d.ref); if(++k>=400){ await bt.commit(); bt=writeBatch(db); k=0; } }
     bt.delete(docRef('voteTally',p.id)); bt.delete(docRef('votePolls',p.id)); await bt.commit();

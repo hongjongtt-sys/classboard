@@ -518,6 +518,8 @@
   .vs-row.go .n{opacity:1}
   .vs-win{display:inline-block;font-size:.62em;background:#ffd166;color:#4a3500;border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle;opacity:0;transform:scale(.6);transition:opacity .4s 1.4s,transform .4s 1.4s}
   .vs-row.go .vs-win{opacity:1;transform:none}
+  .vs-tie{align-self:center;margin-top:22px;font-size:clamp(17px,1.8vw,24px);font-weight:800;color:#ffd166;opacity:0;animation:vsIn .5s ease forwards;animation-delay:var(--tie-delay,4s)}
+  @keyframes vsIn{to{opacity:1}}
   .vs-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
   .vs-foot button{font:inherit;font-weight:800;font-size:15px;border:none;border-radius:10px;padding:11px 18px;cursor:pointer;background:#243756;color:#dbe6f3}
   .vs-foot button.go{background:#21a35f;color:#fff}
@@ -5397,10 +5399,10 @@ function renderTabManager(ordered){
    ========================================================= */
 var accessCfg = {loginOnly:false};
 var stuClaim = null, stuClaimFor = '';      // 로그인한 학생의 확인 기록
-const OPEN_TABS = ['board','mood'];         // 로그인 없이 들어갈 수 있는 탭
-function isVerified(){ const u=studentUser(); return !!(u && studentNo && stuClaim && stuClaim.uid===u.uid && stuClaimFor===studentNo); }
+var OPEN_TABS = ['board','mood'];         // 로그인 없이 들어갈 수 있는 탭
+function isVerified(){ const u=(typeof auth!=='undefined')&&studentUser(); return !!(u && studentNo && stuClaim && stuClaim.uid===u.uid && stuClaimFor===studentNo); }
 function isMemberNow(){ return isTeacher || isVerified(); }
-function tabLocked(k){ return !isTeacher && accessCfg.loginOnly && !OPEN_TABS.includes(k) && !isVerified(); }
+function tabLocked(k){ return !isTeacher && !!(accessCfg&&accessCfg.loginOnly) && !OPEN_TABS.includes(k) && !isVerified(); }
 function renderLock(){
   const box=document.getElementById('lockRoot'); if(!box) return;
   const u=studentUser();
@@ -5488,7 +5490,7 @@ function renderCodeCard(){
    voteDone/{pid__학번} 투표했음 표시 {pid,no,at} — 무엇을 골랐는지는 없음
    두 문서를 한 번에 써서(규칙이 확인) 1인 1표, 그러면서도 비밀투표
    ========================================================= */
-const VT_MAX = 12;
+var VT_MAX = 12;
 var votePolls=[], voteSel=null, voteTallies={}, voteDoneMap={}, voteMine={}, voteSubs=[], voteSubsKey='';
 var voteForm=null, votePick={}, voteStageId=null, voteReady=false;
 function vtList(){ return votePolls.filter(p=>!p.archived && (isTeacher || p.open || p.reveal)); }
@@ -5620,7 +5622,7 @@ function renderVoteTeacher(root){
         ${!p.open&&!p.counted?`<button class="btn small" id="vtCount" style="background:#e0902f;flex:0 0 auto">개표하기</button>`:''}
         ${p.counted?`<button class="btn small ghost" id="vtReveal" style="flex:0 0 auto">${p.reveal?'학생 화면에서 결과 숨기기':'학생에게 결과 보여 주기'}</button><button class="btn small ghost" id="vtPrint" style="flex:0 0 auto">결과 인쇄</button>`:''}
         <button class="btn small ghost" id="vtCopy" style="flex:0 0 auto">학생 주소 복사</button>
-        <button class="btn small ghost" id="vtDel" style="--accent:var(--danger);color:var(--danger);flex:0 0 auto">지우기</button>
+        <button class="btn small ghost" id="vtArch" style="flex:0 0 auto">목록에서 치우기</button>
       </div>
       <div class="vt-seats">${(p.roster||[]).map(r=>`<div class="vt-seat ${(voteDoneMap[p.id]||{})[r.no]?'on':''}">${esc(r.name||r.no)}<small>${esc(r.no)}</small></div>`).join('')}</div>
       ${p.counted?`<hr class="soft"/><h2 style="margin-top:6px">결과</h2>${vtResultHTML(p)}
@@ -5628,9 +5630,14 @@ function renderVoteTeacher(root){
         ${w.tie?`<div class="gr-warn">동점이에요: ${w.tie.opts.map(o=>esc(o.label)).join(', ')} (${w.tie.opts[0].n}표). <b>${esc(w.tie.seats.join(' · '))}</b> 자리를 정하려면 결선 투표를 하세요. <button class="sh-mini" id="vtRunoff">동점자끼리 결선 투표 만들기</button></div>`:''}`:''}
     </div>`;
   } else main=`<div class="card"><div class="empty"><span class="big">🗳️</span>위에서 첫 투표를 만들어 보세요.</div></div>`;
-  const keepOpen=document.getElementById('vtFormCard')?.open;
+  const arch=votePolls.filter(x=>x.archived);
+  if(arch.length) main+=`<details class="card" id="vtArchCard"><summary style="cursor:pointer;font-weight:800">🗂 치운 투표 ${arch.length}개</summary>
+    <p class="hint">치운 투표는 학생 화면에서 사라지고 결과는 그대로 남아요. 다시 꺼내거나, 필요 없으면 완전히 지울 수 있어요.</p>
+    ${arch.map(x=>`<div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:6px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.title)}</b><button class="sh-mini" data-vunarch="${x.id}" style="flex:0 0 auto">다시 꺼내기</button><button class="sh-mini" data-vdel="${x.id}" style="color:var(--danger);flex:0 0 auto">완전히 지우기</button></div>`).join('')}</details>`;
+  const keepOpen=document.getElementById('vtFormCard')?.open, archOpen=document.getElementById('vtArchCard')?.open;
   root.innerHTML=formHTML+main;
   if(keepOpen!==undefined) document.getElementById('vtFormCard').open=keepOpen;
+  if(archOpen && document.getElementById('vtArchCard')) document.getElementById('vtArchCard').open=true;
   bindVoteTeacher(p);
 }
 function vtSaveForm(){
@@ -5647,6 +5654,8 @@ function bindVoteTeacher(p){
   root.querySelectorAll('.vtCand').forEach(c=>c.onchange=()=>{ vtSaveForm(); voteForm.cands=c.checked?[...new Set([...voteForm.cands,c.value])]:voteForm.cands.filter(x=>x!==c.value); renderVotePanel(); });
   g('vtCreate').onclick=createPoll;
   root.querySelectorAll('[data-vsel]').forEach(b=>b.onclick=()=>{ voteSel=b.dataset.vsel; renderVotePanel(); });
+  root.querySelectorAll('[data-vunarch]').forEach(b=>b.onclick=async()=>{ await updateDoc(docRef('votePolls',b.dataset.vunarch),{archived:false}); voteSel=b.dataset.vunarch; toast('다시 꺼냈어요'); });
+  root.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>{ const x=votePolls.find(v=>v.id===b.dataset.vdel); if(x) deletePoll(x); });
   if(!p) return;
   g('vtStage').onclick=()=>openVoteStage(p.id);
   if(g('vtClose')) g('vtClose').onclick=async()=>{ if(!confirm('투표를 마감할까요? 아직 안 한 학생은 더 투표할 수 없어요.')) return; await updateDoc(docRef('votePolls',p.id),{open:false}); };
@@ -5655,7 +5664,7 @@ function bindVoteTeacher(p){
   if(g('vtReveal')) g('vtReveal').onclick=async()=>{ await updateDoc(docRef('votePolls',p.id),{reveal:!p.reveal}); toast(p.reveal?'결과를 숨겼어요':'학생도 결과를 볼 수 있어요'); };
   if(g('vtPrint')) g('vtPrint').onclick=()=>printVote(p);
   g('vtCopy').onclick=async()=>{ const u=voteUrl(); try{ await navigator.clipboard.writeText(u); toast('주소를 복사했어요'); }catch(e){ prompt('이 주소를 복사하세요',u); } };
-  g('vtDel').onclick=()=>deletePoll(p);
+  g('vtArch').onclick=async()=>{ if(p.open && !confirm('아직 투표 중이에요. 마감하고 목록에서 치울까요?')) return; await updateDoc(docRef('votePolls',p.id),{archived:true, open:false}); if(voteStageId===p.id) closeVoteStage(); voteSel=null; toast('목록에서 치웠어요. 아래 \'치운 투표\'에 남아 있어요'); };
   if(g('vtRunoff')) g('vtRunoff').onclick=()=>createRunoff(p);
 }
 function voteUrl(){ return location.origin+location.pathname+'?class='+encodeURIComponent(classId)+'&tab=vote'; }
@@ -5742,6 +5751,7 @@ function renderVoteStage(fresh){
       ${mode==='board'&&p.open?`<div class="vs-qr">${moodQrSvg(voteUrl(),132)}</div>`:''}
     </div>
     ${mode==='board'?`<div class="vs-board">${(p.roster||[]).map(r=>`<div class="vs-seat ${dm[r.no]?'on':''}" data-vsno="${escQ(r.no)}">${esc(r.name||r.no)}<small>${esc(r.no)}</small></div>`).join('')}</div>`:vtResultHTML(p,true)}
+    ${mode==='res'&&vtWinners(p).tie?`<div class="vs-tie">동점이에요 — ${esc(vtWinners(p).tie.opts.map(o=>o.label).join(', '))} · 결선 투표로 ${esc(vtWinners(p).tie.seats.join(' · '))} 자리를 정해요</div>`:''}
     <div class="vs-foot">
       ${p.open?`<button id="vsClose">마감하기</button>`:''}
       ${!p.open&&!p.counted?`<button class="go" id="vsCount">개표하기</button>`:''}

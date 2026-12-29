@@ -492,6 +492,12 @@
   .vt-c{background:#fff;border:2px solid var(--line-strong);border-radius:14px;padding:16px 10px;text-align:center;font:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;line-height:1.3}
   .vt-c small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
   .vt-c.on{border-color:var(--c-vote);background:#e7f4ee;color:#155e40;box-shadow:0 0 0 3px color-mix(in srgb,var(--c-vote) 25%,transparent)}
+  .vt-pair{display:grid;grid-template-columns:54px 1fr 1fr 30px;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+  .vt-pair select{font-size:13px;padding:7px 8px}
+  .vt-c .vt-no{display:block;font-size:12px;font-weight:800;color:var(--c-vote);margin-bottom:4px}
+  .vt-c .vt-mate{display:block;font-size:16px}
+  .vt-c .vt-mate em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted);margin-right:6px}
+  @media (max-width:560px){ .vt-pair{grid-template-columns:46px 1fr 30px} .vt-pair select:nth-of-type(2){grid-column:2} }
   .vt-done{text-align:center;padding:22px 8px}
   .vt-done .big{font-size:46px;display:block}
   .vt-done b{display:block;font-size:18px;margin:4px 0}
@@ -510,7 +516,9 @@
   .vs-seat small{display:block;font-size:12px;font-weight:600;opacity:.75}
   .vs-seat.on{background:#21a35f;border-color:#3ccf82;color:#fff;transform:scale(1.03);box-shadow:0 0 18px rgba(60,207,130,.35)}
   .vs-res{display:flex;flex-direction:column;gap:14px;margin-top:26px;flex:1;max-width:1100px;width:100%;align-self:center}
-  .vs-row{display:grid;grid-template-columns:minmax(120px,220px) 1fr 80px;gap:14px;align-items:center;font-size:clamp(18px,2vw,26px);font-weight:800}
+  .vs-row{display:grid;grid-template-columns:minmax(120px,280px) 1fr 80px;gap:14px;align-items:center;font-size:clamp(18px,2vw,26px);font-weight:800}
+  .vs-row .vt-gi{display:block;font-size:.55em;color:#9fb3c8;font-weight:700;line-height:1.2}
+  .vt-row .vt-gi{display:block;font-size:11px;color:var(--muted);line-height:1.1}
   .vs-bar{height:44px;border-radius:10px;background:#1c2b42;overflow:hidden;position:relative}
   .vs-bar i{position:absolute;inset:0 auto 0 0;width:0;background:#4a6b93;border-radius:10px;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
   .vs-row.win .vs-bar i{background:linear-gradient(90deg,#21a35f,#5ee39a)}
@@ -5516,10 +5524,11 @@ function vtWinners(p){
   }
   return out;
 }
+function vtLbl(o){ return o.mate? `<small class="vt-gi">${esc(o.label.split(' ').slice(0,2).join(' '))}</small>${o.mate.map(m=>esc(m.name)).join('·')}` : esc(o.label); }
 function vtResultHTML(p, big){
   const r=vtRanked(p), max=Math.max(1,...r.map(x=>x.n)), w=vtWinners(p);
-  if(big) return `<div class="vs-res">${r.map(o=>`<div class="vs-row ${w.win[o.id]?'win':''}" data-vsn="${o.n}"><div>${esc(o.label)}${w.win[o.id]?`<span class="vs-win">${esc(w.win[o.id])}</span>`:''}</div><div class="vs-bar"><i data-w="${Math.round(o.n/max*100)}"></i></div><div class="n">${o.n}표</div></div>`).join('')}</div>`;
-  return `<div class="vt-res">${r.map(o=>`<div class="vt-row ${w.win[o.id]?'win':''}"><b title="${escQ(o.label)}">${esc(o.label)}</b><div class="vt-bar"><i style="width:${Math.round(o.n/max*100)}%"></i></div><span class="n">${o.n}표</span></div>${w.win[o.id]?`<div style="margin:-4px 0 2px"><span class="vt-tag">${esc(w.win[o.id])}</span></div>`:''}`).join('')}</div>`;
+  if(big) return `<div class="vs-res">${r.map(o=>`<div class="vs-row ${w.win[o.id]?'win':''}" data-vsn="${o.n}"><div>${vtLbl(o)}${w.win[o.id]?`<span class="vs-win">${esc(w.win[o.id])}</span>`:''}</div><div class="vs-bar"><i data-w="${Math.round(o.n/max*100)}"></i></div><div class="n">${o.n}표</div></div>`).join('')}</div>`;
+  return `<div class="vt-res">${r.map(o=>`<div class="vt-row ${w.win[o.id]?'win':''}"><b title="${escQ(o.label)}">${vtLbl(o)}</b><div class="vt-bar"><i style="width:${Math.round(o.n/max*100)}%"></i></div><span class="n">${o.n}표</span></div>${w.win[o.id]?`<div style="margin:-4px 0 2px"><span class="vt-tag">${esc(w.win[o.id])}</span></div>`:''}`).join('')}</div>`;
 }
 function vtSubscribe(){
   // 학생: 열린 투표마다 내 '투표했음' 표시, 공개된 결과 / 교사: 모든 투표의 표시·표 수
@@ -5554,7 +5563,7 @@ function renderVoteStudent(root){
     if(voteMine[p.id]) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<div class="vt-done"><span class="big">✅</span><b>투표했어요</b><span class="hint">누구를 골랐는지는 어디에도 저장되지 않아요.</span></div>${p.reveal?vtResultHTML(p):''}</div>`;
     const sel=votePick[p.id]||[];
     return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}
-      <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}</button>`).join('')}</div>
+      <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${o.mate?`<span class="vt-no">${esc(o.label.split(' ').slice(0,2).join(' '))}</span>${o.mate.map(m=>`<span class="vt-mate"><em>${esc(m.role)}</em>${esc(m.name)}</span>`).join('')}`:`${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}`}</button>`).join('')}</div>
       <div style="height:14px"></div>
       <button class="btn" data-vsend="${p.id}" style="background:var(--c-vote);padding:14px">투표하기${p.maxPick>1?` (${sel.length}/${p.maxPick})`:''}</button>
       <p class="hint" style="text-align:center">한 번 내면 바꿀 수 없어요.</p></div>`;
@@ -5584,7 +5593,7 @@ async function sendVote(pid, btn){
   }catch(e){ btn.disabled=false; toast('투표하지 못했어요. 이미 투표했거나 투표가 닫혔어요'); }
 }
 /* ---------- 교사 ---------- */
-function vtNewForm(){ return {kind:'elect', title:'', seats:'정반장, 부반장', cands:[], opts:'', maxPick:1}; }
+function vtNewForm(){ return {kind:'elect', pairMode:false, title:'', seats:'정반장, 부반장', cands:[], pairs:[{a:'',b:''},{a:'',b:''}], opts:'', maxPick:1}; }
 function renderVoteTeacher(root){
   if(!voteForm) voteForm=vtNewForm();
   const f=voteForm, roster=sortedMerit();
@@ -5592,10 +5601,20 @@ function renderVoteTeacher(root){
     <div class="vt-kind"><button data-vk="elect" class="${f.kind==='elect'?'on':''}">🏛️ 선거 (명단에서 후보 고르기)</button><button data-vk="pick" class="${f.kind==='pick'?'on':''}">📋 일반 투표 (보기 직접 쓰기)</button></div>
     <label class="fld">제목</label><input type="text" id="vtTitle" maxlength="40" value="${escQ(f.title)}" placeholder="${f.kind==='elect'?'예: 2학기 학급 임원 선거':'예: 체험학습 장소 정하기'}"/>
     ${f.kind==='elect'?`
+      <label class="fld">출마 방식</label>
+      <div class="vt-kind" style="margin-top:0"><button data-vpm="0" class="${!f.pairMode?'on':''}">한 명씩 (1위 정반장·2위 부반장)</button><button data-vpm="1" class="${f.pairMode?'on':''}">러닝메이트 (정·부반장 짝으로)</button></div>
+      ${!f.pairMode?`
       <label class="fld">뽑는 자리 <span class="hint">(쉼표로 나누면 1위·2위 순서로 정해요)</span></label>
       <div class="row" style="align-items:center;flex-wrap:nowrap"><input type="text" id="vtSeats" value="${escQ(f.seats)}" placeholder="정반장, 부반장"/><button class="sh-mini" data-vseat="반장">반장만</button><button class="sh-mini" data-vseat="정반장, 부반장">정·부반장</button></div>
       <label class="fld">후보 (${f.cands.length}명)</label>
       <div class="sh-pick vt-pick">${roster.map(m=>{ const no=String(m.studentNo); return `<label><input type="checkbox" class="vtCand" value="${escQ(no)}" ${f.cands.includes(no)?'checked':''}/>${esc(no)} ${esc(m.name||'')}</label>`; }).join('')||'<span class="hint">상벌점 탭에서 학생 명단을 먼저 넣어 주세요.</span>'}</div>`
+      :`
+      <label class="fld">짝의 두 자리 이름</label>
+      <input type="text" id="vtRoles" value="${escQ(f.seats)}" placeholder="정반장, 부반장"/>
+      <label class="fld">후보 짝 (${f.pairs.length}팀) <span class="hint">1위 짝이 두 자리를 함께 맡아요</span></label>
+      ${f.pairs.map((pr,i)=>{ const sel=(k,v)=>`<select data-vpr="${i}" data-vpk="${k}"><option value="">${k==='a'?vtRoleNames(f)[0]:vtRoleNames(f)[1]} 후보</option>${roster.map(m=>{ const no=String(m.studentNo); return `<option value="${escQ(no)}" ${v===no?'selected':''}>${esc(no)} ${esc(m.name||'')}</option>`; }).join('')}</select>`;
+        return `<div class="vt-pair"><b>기호 ${i+1}</b>${sel('a',pr.a)}${sel('b',pr.b)}<button class="sh-mini" data-vpdel="${i}" title="이 짝 빼기">✕</button></div>`; }).join('')}
+      <button class="sh-mini" id="vtPairAdd" style="margin-top:6px">＋ 짝 하나 더</button>`}`
     :`
       <label class="fld">보기 <span class="hint">(한 줄에 하나, ${VT_MAX}개까지)</span></label>
       <textarea id="vtOpts" rows="4" placeholder="에버랜드&#10;롯데월드&#10;서울랜드">${esc(f.opts)}</textarea>
@@ -5613,7 +5632,7 @@ function renderVoteTeacher(root){
     main=`<div class="vt-pills">${list.map(x=>`<button class="vt-pill ${x.id===p.id?'on':''}" data-vsel="${x.id}">${esc(x.title)}<span class="st ${x.open?'open':''}">${x.open?'투표 중':(x.counted?'개표 끝':'마감')}</span></button>`).join('')}</div>
     <div class="card" style="border-top:4px solid var(--c-vote)">
       <h2>${esc(p.title)}</h2>
-      <p class="sub">${p.kind==='elect'?`후보 ${(p.options||[]).length}명`:`보기 ${(p.options||[]).length}개`}${p.seats&&p.seats.length?` · 자리: ${esc(p.seats.join(' · '))}`:''} · ${(p.maxPick||1)>1?`${p.maxPick}개까지`:'하나만'}${p.runoffOf?' · 결선 투표':''}</p>
+      <p class="sub">${p.kind==='elect'?(p.pair?`러닝메이트 ${(p.options||[]).length}팀`:`후보 ${(p.options||[]).length}명`):`보기 ${(p.options||[]).length}개`}${p.seats&&p.seats.length?` · 자리: ${esc(p.seats.join(' · '))}`:''} · ${(p.maxPick||1)>1?`${p.maxPick}개까지`:'하나만'}${p.runoffOf?' · 결선 투표':''}</p>
       <div class="vt-meter"><i style="width:${N?Math.round(done/N*100):0}%"></i></div>
       <p class="sub" style="margin:0"><b>${done}</b> / ${N}명 투표 ${p.open?'· 투표하는 중에는 결과를 보여 주지 않아요':''}</p>
       <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">
@@ -5640,16 +5659,22 @@ function renderVoteTeacher(root){
   if(archOpen && document.getElementById('vtArchCard')) document.getElementById('vtArchCard').open=true;
   bindVoteTeacher(p);
 }
+function vtRoleNames(f){ const r=String(f.seats||'').split(/[,，·]/).map(x=>x.trim()).filter(Boolean); return [r[0]||'정반장', r[1]||'부반장']; }
 function vtSaveForm(){
   const g=id=>document.getElementById(id);
   if(g('vtTitle')) voteForm.title=g('vtTitle').value;
   if(g('vtSeats')) voteForm.seats=g('vtSeats').value;
+  if(g('vtRoles')) voteForm.seats=g('vtRoles').value;
   if(g('vtOpts')) voteForm.opts=g('vtOpts').value;
   if(g('vtMax')) voteForm.maxPick=Math.max(1,Math.min(VT_MAX,parseInt(g('vtMax').value,10)||1));
 }
 function bindVoteTeacher(p){
   const root=document.getElementById('voteRoot'), g=id=>document.getElementById(id);
   root.querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{ vtSaveForm(); voteForm.kind=b.dataset.vk; renderVotePanel(); });
+  root.querySelectorAll('[data-vpm]').forEach(b=>b.onclick=()=>{ vtSaveForm(); voteForm.pairMode=b.dataset.vpm==='1'; renderVotePanel(); });
+  root.querySelectorAll('[data-vpr]').forEach(el=>el.onchange=()=>{ vtSaveForm(); voteForm.pairs[+el.dataset.vpr][el.dataset.vpk]=el.value; });
+  root.querySelectorAll('[data-vpdel]').forEach(b=>b.onclick=()=>{ vtSaveForm(); voteForm.pairs.splice(+b.dataset.vpdel,1); if(!voteForm.pairs.length) voteForm.pairs=[{a:'',b:''}]; renderVotePanel(); });
+  if(g('vtPairAdd')) g('vtPairAdd').onclick=()=>{ vtSaveForm(); if(voteForm.pairs.length>=VT_MAX) return toast(`${VT_MAX}팀까지예요`); voteForm.pairs.push({a:'',b:''}); renderVotePanel(); };
   root.querySelectorAll('[data-vseat]').forEach(b=>b.onclick=()=>{ g('vtSeats').value=b.dataset.vseat; });
   root.querySelectorAll('.vtCand').forEach(c=>c.onchange=()=>{ vtSaveForm(); voteForm.cands=c.checked?[...new Set([...voteForm.cands,c.value])]:voteForm.cands.filter(x=>x!==c.value); renderVotePanel(); });
   g('vtCreate').onclick=createPoll;
@@ -5683,7 +5708,16 @@ async function createPoll(){
   const title=f.title.trim(); if(!title) return toast('제목을 적어 주세요');
   const roster=vtRosterNow(); if(!roster.length) return toast('상벌점 탭에서 학생 명단을 먼저 넣어 주세요');
   let options, seats=[], maxPick=1;
-  if(f.kind==='elect'){
+  let pair=false;
+  if(f.kind==='elect' && f.pairMode){
+    const nm=no=>(roster.find(r=>r.no===no)||{}).name||no, roles=vtRoleNames(f);
+    const pr=f.pairs.filter(x=>x.a||x.b);
+    if(!pr.length) return toast('후보 짝을 골라 주세요');
+    if(pr.some(x=>!x.a||!x.b)) return toast('짝마다 두 사람을 모두 골라 주세요');
+    const all=pr.flatMap(x=>[x.a,x.b]); if(new Set(all).size!==all.length) return toast('한 학생이 두 번 들어가 있어요');
+    options=pr.map((x,i)=>({id:'o'+i, label:`기호 ${i+1} ${nm(x.a)}·${nm(x.b)}`, no:`${x.a},${x.b}`, mate:[{role:roles[0],no:x.a,name:nm(x.a)},{role:roles[1],no:x.b,name:nm(x.b)}]}));
+    seats=[roles.join('·')]; pair=true;
+  } else if(f.kind==='elect'){
     const c=roster.filter(r=>f.cands.includes(r.no));
     if(c.length<1) return toast('후보를 골라 주세요');
     if(c.length>VT_MAX) return toast(`후보는 ${VT_MAX}명까지예요`);
@@ -5697,7 +5731,7 @@ async function createPoll(){
     maxPick=Math.min(f.maxPick||1, options.length);
   }
   try{
-    await writePoll({title:title.slice(0,40), kind:f.kind, options, seats, maxPick, roster, voters:roster.map(r=>r.no), runoffOf:''});
+    await writePoll({title:title.slice(0,40), kind:f.kind, pair, options, seats, maxPick, roster, voters:roster.map(r=>r.no), runoffOf:''});
     voteForm=vtNewForm(); toast('투표를 열었어요'); const fc=document.getElementById('vtFormCard'); if(fc) fc.open=false; renderVotePanel();
   }catch(e){ toast('만들지 못했어요 (규칙을 게시했는지 확인)'); }
 }
@@ -5705,7 +5739,7 @@ async function createRunoff(p){
   const w=vtWinners(p); if(!w.tie) return;
   if(!confirm(`${w.tie.opts.map(o=>o.label).join(', ')} 끼리 결선 투표를 열까요?`)) return;
   try{
-    await writePoll({title:(p.title+' 결선').slice(0,40), kind:p.kind, options:w.tie.opts.map((o,i)=>({id:'o'+i,label:o.label,no:o.no||''})), seats:w.tie.seats, maxPick:1, roster:p.roster||[], voters:p.voters||[], runoffOf:p.id});
+    await writePoll({title:(p.title+' 결선').slice(0,40), kind:p.kind, pair:!!p.pair, options:w.tie.opts.map((o,i)=>{ const x={id:'o'+i,label:o.label,no:o.no||''}; if(o.mate) x.mate=o.mate; return x; }), seats:w.tie.seats, maxPick:1, roster:p.roster||[], voters:p.voters||[], runoffOf:p.id});
     toast('결선 투표를 열었어요'); renderVotePanel();
   }catch(e){ toast('만들지 못했어요'); }
 }

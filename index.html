@@ -5580,7 +5580,7 @@ function renderVoteStudent(root){
     if(!p.open){ return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="sub"><b>투표가 끝났어요.</b></p>${p.reveal?vtResultHTML(p):''}</div>`; }
     if(!mine) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="hint">이 투표 명단에 내 학번이 없어요. 선생님께 말씀드리세요.</p></div>`;
     if(voteMine[p.id]===undefined) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<p class="hint">불러오는 중…</p></div>`;
-    if(voteMine[p.id]) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<div class="vt-done"><span class="big">✅</span><b>투표했어요</b><span class="hint">누구를 골랐는지는 어디에도 저장되지 않아요.</span></div>${p.reveal?vtResultHTML(p):''}</div>`;
+    if(voteMine[p.id]) return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}<div class="vt-done"><span class="big">✅</span><b>투표했어요</b><span class="hint">${vtCheerOn(p)?'누구를 골랐는지는 친구들과 후보에게 보이지 않아요. 다만 응원 메시지에 나쁜 말이 있으면 선생님이 쓴 학생을 확인할 수 있고, 그때 누구를 골랐는지도 알게 돼요.':'누구를 골랐는지는 어디에도 저장되지 않아요.'}</span></div>${p.reveal?vtResultHTML(p):''}</div>`;
     const sel=votePick[p.id]||[];
     return `<div class="card" style="border-top:4px solid var(--c-vote)">${head}
       <div class="vt-cands">${(p.options||[]).map(o=>`<button class="vt-c ${sel.includes(o.id)?'on':''}" data-vp="${p.id}" data-vo="${o.id}">${o.mate?`<span class="vt-no">${esc(o.label.split(' ').slice(0,2).join(' '))}</span>${o.mate.map(m=>`<span class="vt-mate"><em>${esc(m.role)}</em>${esc(m.name)}</span>`).join('')}`:`${esc(o.label)}${o.no?`<small>${esc(o.no)}</small>`:''}`}</button>`).join('')}</div>
@@ -5656,7 +5656,7 @@ function renderVoteTeacher(root){
       <label class="fld">보기 <span class="hint">(한 줄에 하나, ${VT_MAX}개까지)</span></label>
       <textarea id="vtOpts" rows="4" placeholder="에버랜드&#10;롯데월드&#10;서울랜드">${esc(f.opts)}</textarea>
       <label class="fld">몇 개까지 고르기</label><input type="number" id="vtMax" min="1" max="${VT_MAX}" value="${f.maxPick}" style="max-width:120px"/>`}
-    ${f.kind==='elect'?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="vtCheer" ${f.cheer!==false?'checked':''}/> 투표할 때 고른 후보에게 응원 메시지 쓰기 (선생님이 확인한 뒤 후보에게 전해요)</label>`:''}
+    ${f.kind==='elect'?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="vtCheer" ${f.cheer!==false?'checked':''}/> 투표할 때 고른 후보에게 응원 메시지 쓰기 (선생님이 확인한 뒤 후보에게 전해요. 쓴 학생은 선생님만 확인할 수 있어서, 확인하면 그 학생이 누구를 골랐는지도 알게 돼요)</label>`:''}
     <p class="hint">투표하는 사람: 상벌점 명단 ${roster.length}명 · 누가 무엇을 골랐는지는 저장되지 않고, 표 수 합계와 '투표했음'만 남아요.</p>
     <button class="btn" id="vtCreate" style="background:var(--c-vote)">투표 만들기</button>
   </details>`;
@@ -5829,7 +5829,7 @@ function printVote(p){
     <table><thead><tr><th style="width:40px">순위</th><th>${p.kind==='elect'?'후보':'보기'}</th><th style="width:45%">득표</th><th style="width:60px">표</th></tr></thead><tbody>
     ${r.map((o,i)=>`<tr><td>${i+1}</td><td><b>${esc(o.label)}</b>${w.win[o.id]?` <span style="background:#fff3c4;border-radius:4px;padding:0 5px;font-size:12px">${esc(w.win[o.id])}</span>`:''}</td><td><div style="height:14px;background:#2fb36f;width:${Math.round(o.n/max*100)}%;border-radius:3px"></div></td><td>${o.n}</td></tr>`).join('')}
     </tbody></table>${w.tie?`<p style="font-size:13px;margin-top:12px">동점: ${w.tie.opts.map(o=>esc(o.label)).join(', ')} — 결선 투표로 정함</p>`:''}
-    <p style="font-size:11px;color:#888;margin-top:18px">비밀투표: 누가 누구를 골랐는지는 저장되지 않았습니다.</p></div>`;
+    <p style="font-size:11px;color:#888;margin-top:18px">${vtCheerOn(p)?'비밀투표: 누가 누구를 골랐는지는 공개하지 않습니다. 응원 메시지를 쓴 학생은 비속어 지도를 위해 담임만 확인할 수 있습니다.':'비밀투표: 누가 누구를 골랐는지는 저장되지 않았습니다.'}</p></div>`;
   printHtml(`투표결과_${p.title}`, inner);
 }
 /* ---------- 프로젝터 화면 ---------- */
@@ -5855,7 +5855,7 @@ function renderVoteStage(fresh){
   if(!fresh && box.dataset.mode==='res' && mode==='res' && box.dataset.pid===p.id) return;
   box.dataset.mode=mode; box.dataset.pid=p.id; box.dataset.open=String(!!p.open);
   box.innerHTML=`<div class="vs-top">
-      <div><div class="vs-title">${esc(p.title)}</div><div class="vs-sub">${mode==='res'?'개표 결과':(p.open?'게시판 → 투표 탭에서 투표하세요 · 누가 누구를 골랐는지는 저장되지 않아요':'투표가 마감됐어요')}${p.seats&&p.seats.length?' · '+esc(p.seats.join(' · ')):''}</div></div>
+      <div><div class="vs-title">${esc(p.title)}</div><div class="vs-sub">${mode==='res'?'개표 결과':(p.open?(vtCheerOn(p)?'게시판 → 투표 탭에서 투표하세요 · 누가 누구를 골랐는지는 공개되지 않아요':'게시판 → 투표 탭에서 투표하세요 · 누가 누구를 골랐는지는 저장되지 않아요'):'투표가 마감됐어요')}${p.seats&&p.seats.length?' · '+esc(p.seats.join(' · ')):''}</div></div>
       <div class="vs-count"><b id="vsDone">${done}</b><span> / ${N}명</span></div>
       ${mode==='board'&&p.open?`<div class="vs-qr">${moodQrSvg(voteUrl(),132)}</div>`:''}
     </div>
